@@ -2,56 +2,9 @@
    Theme modelled on the "live catalogue" look: paper background, serif display,
    mono eyebrows with § markers, hairline rules, left-accent cards. */
 
+/* Dark is the default. Light is opt-in via the toggle (html[data-theme=light]). */
 :root {
-  color-scheme: light dark;
-  --page: #f7f6f2;
-  --surface: #ffffff;
-  --surface-2: #fdfdfb;
-  --ink-900: #1a1a1a;
-  --ink-700: #3f3f3f;
-  --ink-500: #6e6e6e;
-  --ink-300: #9a9a9a;
-  --rule: #00000014;
-  --rule-hi: #00000024;
-  --code-bg: #0b1020;
-  --code-ink: #e8eef5;
-  /* AXIOM accents (from the project logo) */
-  --accent: #0b7a93;        /* cyan  */
-  --accent-2: #6d3fc4;      /* violet */
-  --accent-3: #2f63c9;      /* blue */
-  --accent-soft: #0b7a9314;
-  --accent-2-soft: #6d3fc414;
-  --accent-3-soft: #2f63c914;
-  --serif: "DM Serif Display", "Noto Serif SC", "Songti SC", Georgia, serif;
-  --sans: "Inter", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
-  --mono: "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
-  --col-prose: 680px;
-  --col-wide: 980px;
-  --col-full: 1180px;
-}
-
-@media (prefers-color-scheme: dark) {
-  html:not([data-theme=light]) {
-    --page: #0a0f19;
-    --surface: #0f1724;
-    --surface-2: #0c1420;
-    --ink-900: #e9eef4;
-    --ink-700: #b4bcc6;
-    --ink-500: #8a94a1;
-    --ink-300: #5d6773;
-    --rule: #ffffff14;
-    --rule-hi: #ffffff2a;
-    --code-bg: #070b14;
-    --code-ink: #e8eef5;
-    --accent: #22d3ee;
-    --accent-2: #a78bfa;
-    --accent-3: #6ea0ff;
-    --accent-soft: #22d3ee14;
-    --accent-2-soft: #a78bfa1a;
-    --accent-3-soft: #6ea0ff1a;
-  }
-}
-html[data-theme=dark] {
+  color-scheme: dark;
   --page: #0a0f19;
   --surface: #0f1724;
   --surface-2: #0c1420;
@@ -69,6 +22,33 @@ html[data-theme=dark] {
   --accent-soft: #22d3ee14;
   --accent-2-soft: #a78bfa1a;
   --accent-3-soft: #6ea0ff1a;
+  --serif: "DM Serif Display", Georgia, serif;
+  --sans: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --mono: "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+  --col-prose: 680px;
+  --col-wide: 980px;
+  --col-full: 1180px;
+}
+
+html[data-theme=light] {
+  color-scheme: light;
+  --page: #f7f6f2;
+  --surface: #ffffff;
+  --surface-2: #fdfdfb;
+  --ink-900: #1a1a1a;
+  --ink-700: #3f3f3f;
+  --ink-500: #6e6e6e;
+  --ink-300: #9a9a9a;
+  --rule: #00000014;
+  --rule-hi: #00000024;
+  --code-bg: #0b1020;
+  --code-ink: #e8eef5;
+  --accent: #0b7a93;
+  --accent-2: #6d3fc4;
+  --accent-3: #2f63c9;
+  --accent-soft: #0b7a9314;
+  --accent-2-soft: #6d3fc414;
+  --accent-3-soft: #2f63c914;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -118,11 +98,9 @@ nav.primary a.active { color: var(--ink-900); text-decoration: underline; text-d
 .theme-toggle:hover { color: var(--ink-900); border-color: var(--ink-500); }
 .theme-toggle svg { width: 16px; height: 16px; }
 .theme-toggle .sun, .theme-toggle .moon { display: none; }
-.theme-toggle .auto { display: block; }
+.theme-toggle .moon { display: block; }
+html[data-theme=light] .theme-toggle .moon { display: none; }
 html[data-theme=light] .theme-toggle .sun { display: block; }
-html[data-theme=light] .theme-toggle .auto { display: none; }
-html[data-theme=dark] .theme-toggle .moon { display: block; }
-html[data-theme=dark] .theme-toggle .auto { display: none; }
 
 /* ---------- hero ---------- */
 .hero { text-align: center; border-bottom: 1px solid var(--rule); padding: 4.5rem 0 0; position: relative; overflow: hidden; }
@@ -142,6 +120,9 @@ html[data-theme=dark] .theme-toggle .auto { display: none; }
 .hero-figure { max-width: var(--col-full); margin: 3.5rem auto 0; padding: 0 1.5rem 4rem; }
 .hero-figure svg { width: 100%; height: auto; display: block; }
 .figcap { color: var(--ink-500); font-family: var(--mono); font-size: .74rem; margin-top: .9rem; text-align: center; letter-spacing: .04em; }
+
+/* ---------- fixed 3D background (index): Möbius strip behind the page ---------- */
+#mobius.bg-mobius { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: -1; pointer-events: none; }
 
 /* ---------- generic bands ---------- */
 section.band { border-bottom: 1px solid var(--rule); padding: 5rem 0; }

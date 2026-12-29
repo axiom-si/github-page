@@ -1,26 +1,25 @@
-/* AXIOM site — theme toggle (auto → light → dark) + catalogue filter. */
+/* AXIOM site — theme toggle (dark by default, light opt-in) + catalogue filter. */
 (function () {
   var root = document.documentElement;
   var KEY = 'axiom-theme';
-  var ORDER = ['auto', 'light', 'dark'];
-  var current = localStorage.getItem(KEY) || 'auto';
+  var current = localStorage.getItem(KEY) === 'light' ? 'light' : 'dark';
 
   function apply(state) {
     current = state;
-    if (state === 'auto') { root.removeAttribute('data-theme'); }
-    else { root.setAttribute('data-theme', state); }
+    root.setAttribute('data-theme', state);
     var btn = document.getElementById('theme-toggle');
     if (btn) {
-      btn.setAttribute('aria-label', 'Theme: ' + state);
+      btn.setAttribute('aria-label', 'Theme: ' + state + ' — click to switch');
       btn.setAttribute('title', 'Theme: ' + state);
     }
     localStorage.setItem(KEY, state);
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) { meta.setAttribute('content', state === 'dark' ? '#0a0f19' : '#f7f6f2'); }
   }
   apply(current);
 
   window.toggleTheme = function () {
-    var i = ORDER.indexOf(current);
-    apply(ORDER[(i + 1) % ORDER.length]);
+    apply(current === 'dark' ? 'light' : 'dark');
   };
 
   /* BCL catalogue filter: chips with data-filter="cat" act on cards with data-cat. */
