@@ -1,8 +1,8 @@
 /* AXIOM — a Möbius strip drawn along a lemniscate (∞) as the fixed background of
  * index.html. The band makes one half twist along the figure-eight, so it is a
  * true Möbius surface; the two strands cross at the centre of the ∞. At that
- * crossing a single, very large diamond star flares up roughly every nine
- * seconds (randomised interval), aligned with the two strands; individual
+ * crossing a single, very large diamond star flares up at random intervals
+ * of up to thirty seconds, aligned with the two strands; individual
  * particles elsewhere still twinkle occasionally.
  *
  * The whole ∞ turns counter-clockwise once every three minutes.
@@ -29,8 +29,28 @@
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 60);
-  camera.position.set(0, 1.1, 5.3);
+  const CAM_BASE = { x: 0, y: 1.1, z: 5.3 };             // camera position without mouse offset
+  camera.position.set(CAM_BASE.x, CAM_BASE.y, CAM_BASE.z);
   camera.lookAt(0, -0.35, 0);
+  // Mouse parallax: the camera drifts a little toward the pointer (like a head turning),
+  // eased so that it never snaps. Ignored for reduced motion and on touch devices.
+  const mouse = { x: 0, y: 0 };                           // pointer target, normalised -1..1
+  const cam = { x: 0, y: 0 };                             // smoothed offset actually applied
+  if (!reduceMotion && window.matchMedia('(pointer: fine)').matches) {
+    window.addEventListener('pointermove', (e) => {
+      mouse.x = (e.clientX / Math.max(window.innerWidth, 1)) * 2 - 1;
+      mouse.y = (e.clientY / Math.max(window.innerHeight, 1)) * 2 - 1;
+    }, { passive: true });
+    document.documentElement.addEventListener('mouseleave', () => { mouse.x = 0; mouse.y = 0; });
+  }
+  function placeCamera() {
+    camera.position.set(
+      CAM_BASE.x + cam.x * 0.75,
+      CAM_BASE.y - cam.y * 0.5,
+      CAM_BASE.z);
+    // the gaze point drifts the same way, so the ∞ slides a little against the pointer
+    camera.lookAt(cam.x * 0.45, -0.35 + cam.y * 0.3, 0);
+  }
 
   // Curve: lemniscate of Bernoulli, x = A cos t / (1 + sin² t), y = A sin t cos t / (1 + sin² t).
   // It passes through the origin at t = π/2 and t = 3π/2 with tangents (-1,-1) and (1,-1):
@@ -88,7 +108,9 @@
     positions[i * 3 + 1] = cy + off * wy;
     positions[i * 3 + 2] = zoff + off * wz;
     normals[i * 3] = wx; normals[i * 3 + 1] = wy; normals[i * 3 + 2] = wz;
-    sizes[i] = 1.4 + Math.random() * 1.6;
+    // wide spread of grain sizes: mostly fine dust, a quarter of medium grains, a few big ones
+    const su = Math.random();
+    sizes[i] = su < 0.68 ? 0.7 + Math.random() * 1.0 : (su < 0.94 ? 1.9 + Math.random() * 2.2 : 4.2 + Math.random() * 3.6);
     seeds[i * 3] = 1 / (90 + Math.random() * 150);         // far from the crossing: one flash every 90–240 s
     seeds[i * 3 + 1] = Math.random();                      // phase offset
     seeds[i * 3 + 2] = Math.random();                      // brightness
@@ -222,14 +244,14 @@
   flare.frustumCulled = false;
   scene.add(flare);
 
-  // Flare schedule: a flare every ~9 s with a random interval (6–12 s), a short
+  // Flare schedule: the next flare comes after a random interval of 15–30 s, a short
   // attack, a pulsing hold and a slow decay. Ray directions change with every flare.
   const FLARE = { start: -100, next: 2.0, dur: 2.9 };
   const rayAngles = new Float32Array(3);
   const tmpV = new THREE.Vector3();
   function scheduleFlare(now) {
     FLARE.start = now;
-    FLARE.next = now + 6 + Math.random() * 6;                // mean 9 s, never a fixed interval
+    FLARE.next = now + 15 + Math.random() * 15;              // random 15–30 s (≤ 30 s), never a fixed interval
     for (let k = 0; k < 3; k++) { rayAngles[k] = Math.random() * Math.PI * 2; }
     flareMat.uniforms.uRays.value.set(rayAngles[0], rayAngles[1], rayAngles[2]);
   }
@@ -293,8 +315,8 @@
     camera.aspect = aspect;
     // keep the strip inside the frame on narrow / tall viewports
     const dist = aspect < 1 ? 5.3 / Math.max(aspect, 0.5) * 0.9 : 5.3;
-    camera.position.set(0, 1.1, dist);
-    camera.lookAt(0, -0.35, 0);
+    CAM_BASE.z = dist;
+    placeCamera();
     camera.updateProjectionMatrix();
   }
   new ResizeObserver(resize).observe(canvas);
@@ -308,6 +330,11 @@
     // counter-clockwise seen from above: one revolution every three minutes
     outer.rotation.y = (elapsed / PERIOD) * Math.PI * 2;
     material.uniforms.uTime.value = elapsed;
+    // ease the camera toward the pointer; ~0.4 s to catch up
+    const k = 1 - Math.exp(-dt * 4.5);
+    cam.x += (mouse.x - cam.x) * k;
+    cam.y += (mouse.y - cam.y) * k;
+    placeCamera();
     outer.updateMatrixWorld();
     updateFlare(elapsed);
     renderer.render(scene, camera);
