@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0f19">
+<meta name="color-scheme" content="dark light">
+<title>AXIOM User Guide (Agent Operations Manual) — Chapters · AXIOM</title>
+<meta name="description" content="AXIOM User Guide (Agent Operations Manual) — Chapters">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="AXIOM User Guide (Agent Operations Manual) — Chapters · AXIOM">
+<meta property="og:description" content="AXIOM User Guide (Agent Operations Manual) — Chapters">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="site"><div class="header-inner"><a href="../../index.html" class="wordmark"><img src="../../assets/axiom-logo.svg" alt="" width="26" height="26">axiom<span class="dot">-si</span></a><nav class="primary"><a href="../../index.html">Home</a><a href="../../language.html">Language</a><a href="../../bcl.html">BCL</a><a href="../../models.html">Models</a><a href="../../compiler.html">Compiler</a><a href="../../docs.html" class="active">Docs</a><a href="https://github.com/axiom-si" target="_blank" rel="noopener">GitHub ↗</a><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Theme: dark" title="Theme: dark" onclick="toggleTheme()"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button></nav></div></header>
+<div class="detail-header"><div class="col col-wide"><div class="breadcrumb"><a href="../../index.html">axiom-si</a><span class="sep">/</span>guide · Markdown</div></div><div class="col col-wide"><div class="eyebrow">docs/guide · rendered from <code>docs/guide/README.md</code></div><h1 class="doc-title">AXIOM User Guide (Agent Operations Manual) — Chapters</h1><div class="doc-links"><a class="btn ghost" href="../../docs.html">← Documentation index</a><a class="btn ghost" href="../../docs/guide/README.html">Guide chapters</a></div></div></div><article class="doc-md">
+<blockquote>
+<p>You write AXIOM code relying on this document alone, without the context of this session.
+This document is organized as "Rules → Templates → Examples → Self-check"; it is not a specification paper.
+When you encounter a situation not covered here: <strong>use only the forms and functions listed in this document, composing them out of the basic forms — do not invent.</strong></p>
+</blockquote>
+<p>This guide is split by chapter into separate documents under <code>docs/guide/</code>:</p>
+<div class="tbl-wrap"><table class="spec doc">
+<thead>
+<tr>
+<th>Document</th>
+<th>Chapter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="introduction.html">introduction.md</a></td>
+<td>Title and introduction</td>
+</tr>
+<tr>
+<td><a href="00-when-to-activate.html">00-when-to-activate.md</a></td>
+<td>0. When to Activate / Not Activate</td>
+</tr>
+<tr>
+<td><a href="01-design-motivation.html">01-design-motivation.md</a></td>
+<td>1. Design Motivation (30-second version — once you understand it, you don't need to memorize the rules)</td>
+</tr>
+<tr>
+<td><a href="02-ten-hard-rules.html">02-ten-hard-rules.md</a></td>
+<td>2. Hard Rules — 10 core + 4 v2 (check each one before writing code)</td>
+</tr>
+<tr>
+<td><a href="03-lexical-rules.html">03-lexical-rules.md</a></td>
+<td>3. Lexical Rules</td>
+</tr>
+<tr>
+<td><a href="04-type-system.html">04-type-system.md</a></td>
+<td>4. Type System</td>
+</tr>
+<tr>
+<td><a href="05-syntax-templates.html">05-syntax-templates.md</a></td>
+<td>5. Syntax Templates (copy as-is)</td>
+</tr>
+<tr>
+<td><a href="06-numeric-semantics.html">06-numeric-semantics.md</a></td>
+<td>6. Numeric Semantics (the easiest place to go wrong)</td>
+</tr>
+<tr>
+<td><a href="07-standard-library.html">07-standard-library.md</a></td>
+<td>7. Standard Library Quick Reference</td>
+</tr>
+<tr>
+<td><a href="08-idioms.html">08-idioms.md</a></td>
+<td>8. Idioms</td>
+</tr>
+<tr>
+<td><a href="09-common-mistakes.html">09-common-mistakes.md</a></td>
+<td>9. Common Mistakes → Correct Form</td>
+</tr>
+<tr>
+<td><a href="10-pre-output-checklist.html">10-pre-output-checklist.md</a></td>
+<td>10. Pre-Output Self-Check List</td>
+</tr>
+<tr>
+<td><a href="11-complete-examples.html">11-complete-examples.md</a></td>
+<td>11. Complete Examples</td>
+</tr>
+<tr>
+<td><a href="12-toolchain-diagnostics.html">12-toolchain-diagnostics.md</a></td>
+<td>12. Toolchain, Diagnostics, and Implementation Notes</td>
+</tr>
+</tbody>
+</table></div>
+<p>Back to <a href="../README.html">documentation index</a>.</p></article><div class="col col-wide doc-links" style="margin:3rem 0 4rem"><a class="btn ghost" href="12-toolchain-diagnostics.html">← Previous</a><a class="btn ghost" href="introduction.html">Next →</a></div>
+<footer class="site"><div class="footer-inner"><div class="footer-left"><a href="../../index.html" class="brand"><img src="../../assets/axiom-logo.svg" alt="" width="22" height="22">AXIOM Super Intelligence</a><p>The programming language for agents that write code. Deterministic by design, compiled to native code with LLVM on Windows and Linux, built to compose intelligence block by block.</p><div class="stamp">v2 language specification · LLVM backend for Windows &amp; Linux · © 2027 axiom-si</div></div><div class="footer-right"><span class="h">Repositories</span><a href="https://github.com/axiom-si/axiom-lang" target="_blank" rel="noopener">axiom-lang · compiler and specification</a><a href="https://github.com/axiom-language/axiom-bcl" target="_blank" rel="noopener">axiom-bcl · base class library</a><a href="https://github.com/axiom-language/deepseek" target="_blank" rel="noopener">deepseek · LLM example</a><a href="https://github.com/axiom-si/unet" target="_blank" rel="noopener">unet · segmentation example</a></div><div class="footer-right"><span class="h">Site</span><a href="../../index.html">Home</a><a href="../../language.html">Language</a><a href="../../bcl.html">BCL</a><a href="../../models.html">Models</a><a href="../../compiler.html">Compiler</a><a href="../../docs.html">Docs</a></div></div></footer>
+<script src="../../assets/site.js"></script>
+</body>
+</html>
+<!-- 注：部分内容可能由AI生成 -->

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0f19">
+<meta name="color-scheme" content="dark light">
+<title>1. Language Overview · AXIOM</title>
+<meta name="description" content="1. Language Overview">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="1. Language Overview · AXIOM">
+<meta property="og:description" content="1. Language Overview">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="site"><div class="header-inner"><a href="../../index.html" class="wordmark"><img src="../../assets/axiom-logo.svg" alt="" width="26" height="26">axiom<span class="dot">-si</span></a><nav class="primary"><a href="../../index.html">Home</a><a href="../../language.html">Language</a><a href="../../bcl.html">BCL</a><a href="../../models.html">Models</a><a href="../../compiler.html">Compiler</a><a href="../../docs.html" class="active">Docs</a><a href="https://github.com/axiom-si" target="_blank" rel="noopener">GitHub ↗</a><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Theme: dark" title="Theme: dark" onclick="toggleTheme()"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button></nav></div></header>
+<div class="detail-header"><div class="col col-wide"><div class="breadcrumb"><a href="../../index.html">axiom-si</a><span class="sep">/</span>specification · Markdown</div></div><div class="col col-wide"><div class="eyebrow">docs/specification · rendered from <code>docs/specification/01-language-overview.md</code></div><h1 class="doc-title">1. Language Overview</h1><div class="doc-links"><a class="btn ghost" href="../../docs.html">← Documentation index</a><a class="btn ghost" href="../../docs/specification/README.html">Specification chapters</a></div></div></div><article class="doc-md">
+<ul>
+<li><strong>Paradigm</strong>: statically typed, expression-oriented, strict evaluation (call-by-value), with local mutable state permitted.</li>
+<li><strong>Syntax</strong>: S-expressions (Lisp family). Parentheses <code>()</code> are the only structural delimiter.</li>
+<li><strong>Types</strong>: HM-style inference with explicit annotations (<code>defn</code> must be annotated; local variables are inferred).</li>
+<li><strong>Numerics</strong>: <code>Int</code> with arbitrary precision, <code>Rat</code> for exact rationals, <code>F64</code> for explicit IEEE 754. <strong>No implicit narrowing conversions.</strong></li>
+<li><strong>Determinism</strong>: the same input always produces the same output (no wall clock, no global randomness, ordered containers, canonical printing).</li>
+<li><strong>v2 additions</strong>: <code>do</code> sequencing, <code>block</code>/<code>return_from</code> scoped early exit, <code>rebind</code> for explicit value replacement, coded <code>(trap E#### ...)</code> termination, order-free named record construction <code>(Rec :field v ...)</code>, and machine-checkable <code>[@invariant]</code>/<code>[@shape]</code>/<code>[@pure]</code> claims via <code>axc verify</code>.</li>
+</ul>
+<h3>1.1 A Complete Example</h3>
+<div class="code-sample"><div class="code" data-lang="lisp"><pre><code>; Read n, output n!
+(use io [read_int println])
+(defn fact (n Int) -&gt; Int
+  (if (&lt;= n 1) 1 (* n (fact (- n 1)))))
+(println (fact (read_int)))
+</code></pre></div></div></article><div class="col col-wide doc-links" style="margin:3rem 0 4rem"><a class="btn ghost" href="00-design-philosophy.html">← Previous</a><a class="btn ghost" href="02-lexical-structure.html">Next →</a></div>
+<footer class="site"><div class="footer-inner"><div class="footer-left"><a href="../../index.html" class="brand"><img src="../../assets/axiom-logo.svg" alt="" width="22" height="22">AXIOM Super Intelligence</a><p>The programming language for agents that write code. Deterministic by design, compiled to native code with LLVM on Windows and Linux, built to compose intelligence block by block.</p><div class="stamp">v2 language specification · LLVM backend for Windows &amp; Linux · © 2027 axiom-si</div></div><div class="footer-right"><span class="h">Repositories</span><a href="https://github.com/axiom-si/axiom-lang" target="_blank" rel="noopener">axiom-lang · compiler and specification</a><a href="https://github.com/axiom-language/axiom-bcl" target="_blank" rel="noopener">axiom-bcl · base class library</a><a href="https://github.com/axiom-language/deepseek" target="_blank" rel="noopener">deepseek · LLM example</a><a href="https://github.com/axiom-si/unet" target="_blank" rel="noopener">unet · segmentation example</a></div><div class="footer-right"><span class="h">Site</span><a href="../../index.html">Home</a><a href="../../language.html">Language</a><a href="../../bcl.html">BCL</a><a href="../../models.html">Models</a><a href="../../compiler.html">Compiler</a><a href="../../docs.html">Docs</a></div></div></footer>
+<script src="../../assets/site.js"></script>
+</body>
+</html>
+<!-- 注：部分内容可能由AI生成 -->

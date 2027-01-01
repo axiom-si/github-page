@@ -221,9 +221,9 @@
         float phi = atan(p.y, p.x);
         // hot core, inner glow and a wide soft violet halo
         float core = smoothstep(0.07, 0.0, d) * 1.6 + exp(-d * d * 40.0) * 0.6;
-        float glow = exp(-d * d * 3.5) * 0.6 * (1.0 - smoothstep(0.8, 1.0, d));
+        float glow = exp(-d * d * 5.0) * 0.5 * (1.0 - smoothstep(0.75, 1.0, d));
         // four long rays along the two strands (cos 4φ peaks at 0, π/2, π, 3π/2), tapering to the tip
-        float taper = (0.1 + 2.2 * pow(1.0 - d, 0.6)) * (1.0 - smoothstep(0.72, 1.0, d));
+        float taper = (0.1 + 1.9 * pow(1.0 - d, 0.6)) * (1.0 - smoothstep(0.6, 0.92, d));
         float main = pow(max(0.0, cos(4.0 * phi)), 36.0) * taper;
         // four shorter diagonal rays
         float diag = pow(max(0.0, cos(4.0 * (phi - 0.7853981634))), 60.0) * (1.0 - smoothstep(0.3, 0.5, d)) * 0.7;
@@ -238,7 +238,7 @@
         gl_FragColor = vec4(col, a * uEnv);
       }`,
   });
-  const flare = new THREE.Mesh(new THREE.PlaneGeometry(4.8, 4.8), flareMat);
+  const flare = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 3.6), flareMat);
   flare.position.set(0, 0, 0);
   flare.renderOrder = 10;
   flare.frustumCulled = false;

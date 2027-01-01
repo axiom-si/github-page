@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0f19">
+<meta name="color-scheme" content="dark light">
+<title>4. Type System · AXIOM</title>
+<meta name="description" content="4. Type System">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="4. Type System · AXIOM">
+<meta property="og:description" content="4. Type System">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="site"><div class="header-inner"><a href="../../index.html" class="wordmark"><img src="../../assets/axiom-logo.svg" alt="" width="26" height="26">axiom<span class="dot">-si</span></a><nav class="primary"><a href="../../index.html">Home</a><a href="../../language.html">Language</a><a href="../../bcl.html">BCL</a><a href="../../models.html">Models</a><a href="../../compiler.html">Compiler</a><a href="../../docs.html" class="active">Docs</a><a href="https://github.com/axiom-si" target="_blank" rel="noopener">GitHub ↗</a><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Theme: dark" title="Theme: dark" onclick="toggleTheme()"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button></nav></div></header>
+<div class="detail-header"><div class="col col-wide"><div class="breadcrumb"><a href="../../index.html">axiom-si</a><span class="sep">/</span>guide · Markdown</div></div><div class="col col-wide"><div class="eyebrow">docs/guide · rendered from <code>docs/guide/04-type-system.md</code></div><h1 class="doc-title">4. Type System</h1><div class="doc-links"><a class="btn ghost" href="../../docs.html">← Documentation index</a><a class="btn ghost" href="../../docs/guide/README.html">Guide chapters</a></div></div></div><article class="doc-md">
+<div class="tbl-wrap"><table class="spec doc">
+<thead>
+<tr>
+<th>Type</th>
+<th>Semantics</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Unit</code> <code>Bool</code> <code>Char</code> <code>Str</code> <code>Bytes</code></td>
+<td>Basic types; <code>Str</code> and <code>Bytes</code> are immutable</td>
+</tr>
+<tr>
+<td><code>Int</code></td>
+<td><strong>Arbitrary-precision integer, never overflows</strong> (default integer type)</td>
+</tr>
+<tr>
+<td><code>I8 I16 I32 I64</code> <code>U8 U16 U32 U64</code></td>
+<td>Fixed-width integers; arithmetic <strong>checks for overflow</strong> by default (overflow traps)</td>
+</tr>
+<tr>
+<td><code>F32 F64</code></td>
+<td>IEEE 754; no implicit conversion</td>
+</tr>
+<tr>
+<td><code>Rat</code></td>
+<td><strong>Exact rational number</strong>, always reduced, denominator &gt; 0</td>
+</tr>
+<tr>
+<td><code>Arr T</code></td>
+<td>Fixed-length mutable array (length is a runtime value; <code>at</code> traps out of range)</td>
+</tr>
+<tr>
+<td><code>Vec T</code></td>
+<td>Variable-length array</td>
+</tr>
+<tr>
+<td><code>List T</code></td>
+<td>Immutable linked list, constructors <code>Nil</code> / <code>(Cons x xs)</code></td>
+</tr>
+<tr>
+<td><code>Set T</code> <code>Map K V</code></td>
+<td><strong>Mutable, iterated in ascending key order</strong></td>
+</tr>
+<tr>
+<td><code>Ref T</code></td>
+<td>Single-element mutable cell: read <code>(at r)</code>, write <code>(set! (at r) v)</code></td>
+</tr>
+<tr>
+<td><code>Opt T</code></td>
+<td><code>Some T</code> / <code>None</code> (no null)</td>
+</tr>
+<tr>
+<td><code>Res T E</code></td>
+<td><code>Ok T</code> / <code>Err E</code></td>
+</tr>
+<tr>
+<td><code>Ordering</code></td>
+<td>Built-in enum <code>Lt | Eq | Gt</code>; returned by <code>cmp</code> / <code>total_cmp</code></td>
+</tr>
+<tr>
+<td><code>(Tuple A B ...)</code></td>
+<td>Tuple, length &gt;= 2, immutable positional fields (use only for ad-hoc pairs)</td>
+</tr>
+<tr>
+<td><code>Point</code> (declared <code>record</code>)</td>
+<td>Nominal immutable named-field record: <code>(record Point () (x F64) (y F64))</code>, construct positionally <code>(Point 1.0 2.0)</code> or by name <code>(Point :y 2.0 :x 1.0)</code>, read <code>(.x p)</code></td>
+</tr>
+<tr>
+<td><code>(-&gt; A B R)</code></td>
+<td>Fixed-arity function type, <strong>last one is the return type</strong>; <code>(-&gt; R)</code> = zero arguments</td>
+</tr>
+<tr>
+<td>Opaque stdlib handles</td>
+<td><code>Dsu</code>, <code>(Heap T)</code>, <code>(Deque T)</code>, <code>(SegTree T)</code>, <code>(Fenwick T)</code>, <code>Graph</code>, <code>Rng</code>: created only by constructors in Section 7; cannot be compared with <code>=</code>/<code>cmp</code>; canonical print is a fixed tag (<code>#&lt;Heap&gt;</code>, <code>#&lt;Graph&gt;</code>, ...)</td>
+</tr>
+<tr>
+<td><strong>Key points of the type rules</strong></td>
+<td></td>
+</tr>
+<tr>
+<td>- <code>defn</code> must annotate parameters and return type; parameters and return type of <code>fn</code> may be inferred (or annotated).</td>
+<td></td>
+</tr>
+<tr>
+<td>- <code>let</code> bindings are inferred, or may be annotated as <code>(x T e)</code>.</td>
+<td></td>
+</tr>
+<tr>
+<td>- <code>Int</code> may be exactly promoted to <code>Rat</code> (lossless); <strong><code>Int → F64</code> and <code>Rat → F64</code> require an explicit <code>toF64</code></strong>. Fixed-width types never mix with other numeric types.</td>
+<td></td>
+</tr>
+<tr>
+<td>- User <code>data</code> types and <code>record</code> types automatically derive structural equality <code>=</code> and total order <code>cmp</code>; constructor and field order are declaration order. Types containing functions or opaque handles are not comparable.</td>
+<td></td>
+</tr>
+<tr>
+<td>- Records are nominal, immutable, and currently non-generic in the LLVM backend; record field types must not form a cycle. <code>(.field r)</code> requires a record receiver declaring that field; <code>at</code>/<code>get</code> do not work on records; <code>set!</code> into a record is a compile error.</td>
+<td></td>
+</tr>
+<tr>
+<td>- <strong>Value restriction</strong>: only syntactic values (<code>fn</code>, atomic literals, immutable constructor applications such as <code>Some</code>/<code>Ok</code>/<code>Err</code>/<code>Nil</code>/<code>Cons</code>/user constructors/<code>tuple</code> of values/<code>list</code> of values) are generalized. Mutable literals <code>[...]</code>, <code>{...}</code>, <code>#{...}</code> and calls like <code>vec</code>/<code>arr</code>/<code>set</code>/<code>ref</code>/<code>heap</code> are <strong>not</strong> generalized — annotate empty mutable containers or infer their type from subsequent use.</td>
+<td></td>
+</tr>
+<tr>
+<td>- <strong>No shadowing</strong>: prelude names, imported names, top-level <code>def</code>/<code>defn</code> names, and local bindings share one value namespace (rules in 5.3). To replace a value deliberately, use <code>(rebind x value)</code> inside a single <code>let</code> (same type required).</td>
+<td></td>
+</tr>
+<tr>
+<td>- Prefer <code>record</code> over 3+-tuples: literal <code>(at t k)</code> into a 3+-tuple emits <code>W2001</code>; writing through <code>(.values t)</code> of a tensor from a referenced library emits <code>W2006</code> — use <code>tensor_f64_set!</code>/<code>tensor_f64_acc!</code>.</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<div class="code-sample"><div class="code" data-lang="lisp"><pre><code>(+ 1 (/ 1 2))  ; Rat: Int exactly promoted
+(+ 1.0 1)      ; ✗ Compile error: F64 and Int do not match
+(+ 1.0 1.0)    ; F64
+</code></pre></div></div></article><div class="col col-wide doc-links" style="margin:3rem 0 4rem"><a class="btn ghost" href="03-lexical-rules.html">← Previous</a><a class="btn ghost" href="05-syntax-templates.html">Next →</a></div>
+<footer class="site"><div class="footer-inner"><div class="footer-left"><a href="../../index.html" class="brand"><img src="../../assets/axiom-logo.svg" alt="" width="22" height="22">AXIOM Super Intelligence</a><p>The programming language for agents that write code. Deterministic by design, compiled to native code with LLVM on Windows and Linux, built to compose intelligence block by block.</p><div class="stamp">v2 language specification · LLVM backend for Windows &amp; Linux · © 2027 axiom-si</div></div><div class="footer-right"><span class="h">Repositories</span><a href="https://github.com/axiom-si/axiom-lang" target="_blank" rel="noopener">axiom-lang · compiler and specification</a><a href="https://github.com/axiom-language/axiom-bcl" target="_blank" rel="noopener">axiom-bcl · base class library</a><a href="https://github.com/axiom-language/deepseek" target="_blank" rel="noopener">deepseek · LLM example</a><a href="https://github.com/axiom-si/unet" target="_blank" rel="noopener">unet · segmentation example</a></div><div class="footer-right"><span class="h">Site</span><a href="../../index.html">Home</a><a href="../../language.html">Language</a><a href="../../bcl.html">BCL</a><a href="../../models.html">Models</a><a href="../../compiler.html">Compiler</a><a href="../../docs.html">Docs</a></div></div></footer>
+<script src="../../assets/site.js"></script>
+</body>
+</html>
+<!-- 注：部分内容可能由AI生成 -->

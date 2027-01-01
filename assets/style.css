@@ -327,4 +327,35 @@ footer.site { padding: 3rem 0 4rem; }
   header.site, .theme-toggle, footer.site { display: none; }
   body { background: #fff; color: #000; }
 }
+
+/* ---- Markdown-rendered documentation pages (docs/**.html) ---- */
+.doc-links { display: flex; flex-wrap: wrap; gap: .6rem; margin: .25rem 0 1.25rem; }
+.doc-links .btn { padding: .42rem .8rem; font-size: .8rem; }
+h1.doc-title { font-size: clamp(1.6rem, 3.2vw, 2.4rem); margin: .9rem 0 .75rem; text-wrap: balance; }
+.doc-md { max-width: var(--col-wide); margin: 0 auto; padding: 1rem 1.25rem 2rem; color: var(--ink-800); font-size: 1rem; line-height: 1.7; }
+.doc-md > h1, .doc-md > h2 { font-family: var(--serif); font-weight: 400; letter-spacing: -.015em; line-height: 1.15; margin: 2.6rem 0 .9rem; padding-bottom: .5rem; border-bottom: 1px solid var(--rule); font-size: 1.75rem; }
+.doc-md > h2:first-child { margin-top: .25rem; }
+.doc-md > h3 { font-family: var(--serif); font-weight: 400; font-size: 1.25rem; margin: 1.8rem 0 .6rem; }
+.doc-md > h4, .doc-md > h5, .doc-md > h6 { font-family: var(--mono); font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-500); margin: 1.5rem 0 .5rem; }
+.doc-md p { margin: 0 0 1rem; }
+.doc-md > p > strong:first-child { color: var(--ink-900); }
+.doc-md ul, .doc-md ol { margin: 0 0 1.1rem; padding-left: 1.4rem; }
+.doc-md li { margin: .25rem 0; }
+.doc-md li > ul, .doc-md li > ol { margin: .3rem 0 .3rem; }
+.doc-md a { color: var(--accent); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); }
+.doc-md a:hover { border-bottom-color: var(--accent); }
+.doc-md code { background: var(--surface-2); padding: .1em .35em; border-radius: 4px; font-size: .86em; }
+.doc-md pre code { background: none; padding: 0; font-size: .84rem; }
+.doc-md .code-sample { margin: 1.25rem 0 1.5rem; }
+.doc-md blockquote { margin: 1.25rem 0; padding: .6rem 1rem .6rem 1.1rem; border-left: 3px solid var(--accent); background: var(--surface-2); color: var(--ink-700); border-radius: 0 6px 6px 0; }
+.doc-md blockquote p:last-child { margin-bottom: 0; }
+.doc-md hr { border: 0; border-top: 1px solid var(--rule); margin: 2rem 0; }
+.doc-md img { max-width: 100%; display: block; margin: 1rem auto; }
+.doc-md > p > img + br, .doc-md > p:has(> img) { text-align: center; }
+.tbl-wrap { overflow-x: auto; margin: 1.25rem 0 1.5rem; }
+.doc-md table.spec { margin: 0; min-width: 50%; }
+.doc-md table.spec th { white-space: nowrap; }
+.doc-md table.spec td, .doc-md table.spec.compact td { font-family: inherit; font-size: .93rem; color: var(--ink-700); }
+.doc-md table.spec td:first-child, .doc-md table.spec.compact td:first-child { width: auto; min-width: 9rem; color: var(--ink-900); }
+.doc-md table.spec td code { white-space: normal; word-break: break-word; }
 /* 注：部分内容可能由AI生成 */

@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0f19">
+<meta name="color-scheme" content="dark light">
+<title>9. Common Mistakes → Correct Form · AXIOM</title>
+<meta name="description" content="9. Common Mistakes → Correct Form">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="9. Common Mistakes → Correct Form · AXIOM">
+<meta property="og:description" content="9. Common Mistakes → Correct Form">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="site"><div class="header-inner"><a href="../../index.html" class="wordmark"><img src="../../assets/axiom-logo.svg" alt="" width="26" height="26">axiom<span class="dot">-si</span></a><nav class="primary"><a href="../../index.html">Home</a><a href="../../language.html">Language</a><a href="../../bcl.html">BCL</a><a href="../../models.html">Models</a><a href="../../compiler.html">Compiler</a><a href="../../docs.html" class="active">Docs</a><a href="https://github.com/axiom-si" target="_blank" rel="noopener">GitHub ↗</a><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Theme: dark" title="Theme: dark" onclick="toggleTheme()"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button></nav></div></header>
+<div class="detail-header"><div class="col col-wide"><div class="breadcrumb"><a href="../../index.html">axiom-si</a><span class="sep">/</span>guide · Markdown</div></div><div class="col col-wide"><div class="eyebrow">docs/guide · rendered from <code>docs/guide/09-common-mistakes.md</code></div><h1 class="doc-title">9. Common Mistakes → Correct Form</h1><div class="doc-links"><a class="btn ghost" href="../../docs.html">← Documentation index</a><a class="btn ghost" href="../../docs/guide/README.html">Guide chapters</a></div></div></div><article class="doc-md">
+<div class="tbl-wrap"><table class="spec doc">
+<thead>
+<tr>
+<th>✗ Wrong</th>
+<th>✓ Correct</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>a + b * c</code></td>
+<td><code>(+ a (* b c))</code></td>
+<td>No infix</td>
+</tr>
+<tr>
+<td><code>(defn f (x) ...)</code></td>
+<td><code>(defn f (x Int) -&gt; Int ...)</code></td>
+<td>Annotation + <code>-&gt;</code> required</td>
+</tr>
+<tr>
+<td><code>(defn f x Int ...)</code></td>
+<td><code>(defn f (x Int) -&gt; Int ...)</code></td>
+<td>Parameters are <code>(name type)</code></td>
+</tr>
+<tr>
+<td><code>(+ 1.0 1)</code></td>
+<td><code>(+ 1.0 1.0)</code></td>
+<td>No implicit Int→F64</td>
+</tr>
+<tr>
+<td><code>(/ 7 2)</code> as integer division</td>
+<td><code>(div 7 2)</code></td>
+<td><code>/</code> is exact → Rat</td>
+</tr>
+<tr>
+<td><code>(at m k)</code> when the key may be missing</td>
+<td><code>(get m k)</code> → <code>Opt</code></td>
+<td><code>at</code> traps on missing key</td>
+</tr>
+<tr>
+<td><code>(case x ...)</code></td>
+<td><code>(match x ...)</code></td>
+<td>No <code>case</code></td>
+</tr>
+<tr>
+<td><code>break</code> / <code>continue</code></td>
+<td><code>find</code>/<code>loop</code>/<code>Ref</code> flag</td>
+<td>Do not exist</td>
+</tr>
+<tr>
+<td><code>(set! x 5)</code></td>
+<td><code>(set! (at r) 5)</code> with <code>r</code> a <code>Ref</code></td>
+<td><code>let</code> is immutable</td>
+</tr>
+<tr>
+<td><code>(set! i (+ i 1))</code> on a <code>Ref</code></td>
+<td><code>(set! (at i) (+ (at i) 1))</code></td>
+<td><code>set!</code> needs a <code>(at ...)</code> place; Ref read is <code>(at i)</code></td>
+</tr>
+<tr>
+<td><code>((when (Some n) (&gt; n 0)) n)</code></td>
+<td><code>((guard (Some n) (&gt; n 0)) n)</code></td>
+<td><code>guard</code> is the pattern-guard keyword; <code>when</code> is conditional only</td>
+</tr>
+<tr>
+<td><code>(map 1 2)</code> building a Map</td>
+<td><code>{1 "a" 2 "b"}</code></td>
+<td>Map constructor removed; <code>map</code> is higher-order</td>
+</tr>
+<tr>
+<td><code>(find d x)</code> / <code>(union d a b)</code> for DSU</td>
+<td><code>(dsu_find d x)</code> / <code>(dsu_union d a b)</code></td>
+<td>Avoids collision with <code>coll::find</code></td>
+</tr>
+<tr>
+<td><code>(add_edge! g u v)</code></td>
+<td><code>(add_edge! g u v 1)</code></td>
+<td><code>add_edge!</code> takes 4 args including weight</td>
+</tr>
+<tr>
+<td><code>(vec n (vec m 0))</code></td>
+<td><code>(for_collect (_ (range 0 n)) (vec m 0))</code></td>
+<td>Alias sharing</td>
+</tr>
+<tr>
+<td><code>(if c a)</code></td>
+<td><code>(if c a b)</code> or <code>(when c a)</code></td>
+<td><code>if</code> must be ternary</td>
+</tr>
+<tr>
+<td><code>match</code> with only a <code>(Some n)</code> branch</td>
+<td>Add <code>(None ...)</code></td>
+<td>Exhaustiveness check</td>
+</tr>
+<tr>
+<td>Local variable named the same as a module/prelude binding</td>
+<td>Rename</td>
+<td>Compile error (no shadowing)</td>
+</tr>
+<tr>
+<td><code>(set! v (sort! v))</code></td>
+<td><code>(sort! v)</code></td>
+<td><code>!</code> functions return Unit</td>
+</tr>
+<tr>
+<td>Continuing to use <code>v</code> after <code>(sort v)</code></td>
+<td><code>(let ((w (sort v))) ...)</code></td>
+<td><code>sort</code> returns a new sequence</td>
+</tr>
+<tr>
+<td>Initializing <code>Vec Int</code> with <code>inf</code></td>
+<td>Large-integer sentinel <code>(def big Int 1000000000000000000)</code></td>
+<td><code>inf</code> is F64</td>
+</tr>
+<tr>
+<td><code>(use coll vec)</code></td>
+<td><code>(use coll [vec])</code></td>
+<td>Square-bracket import form is canonical</td>
+</tr>
+<tr>
+<td><code>(use coll [at])</code></td>
+<td><code>(use coll [vec])</code></td>
+<td><code>at</code> is a core form, never imported</td>
+</tr>
+<tr>
+<td><code>(use io [])</code> omitted before <code>println</code></td>
+<td><code>(use io [println])</code></td>
+<td>IO functions are in the <code>io</code> module</td>
+</tr>
+<tr>
+<td><code>(read_line)</code> treated as <code>Str</code></td>
+<td>Handle <code>(Opt Str)</code></td>
+<td><code>read_line</code> returns <code>None</code> at EOF</td>
+</tr>
+<tr>
+<td><code>(pop! v)</code> treated as element</td>
+<td>Handle <code>(Opt T)</code></td>
+<td><code>pop!</code> returns <code>Opt T</code> (None if empty)</td>
+</tr>
+<tr>
+<td><code>(range cap w -1)</code> excluding <code>w</code> in knapsack</td>
+<td><code>(range cap (- w 1) -1)</code></td>
+<td>Descending <code>range</code> excludes its end; include <code>w</code> explicitly</td>
+</tr>
+<tr>
+<td><code>(at m 3)</code> on a 9-tuple model</td>
+<td><code>(record Model () ...)</code> + <code>(.d_model m)</code></td>
+<td><code>W2001</code>: positional magic indices are silent traps</td>
+</tr>
+<tr>
+<td><code>(Point 1 :y 2)</code> (mix positional + named)</td>
+<td><code>(Point :x 1 :y 2)</code></td>
+<td><code>P0104</code>: named construction must be all-named</td>
+</tr>
+<tr>
+<td><code>(set! (at (.values t) i) v)</code> on a BCL tensor</td>
+<td><code>(tensor_f64_set! t [i] v)</code> / <code>(tensor_f64_acc! t [i] d)</code></td>
+<td><code>W2006</code>: foreign record buffer is read-only</td>
+</tr>
+<tr>
+<td><code>(panic "shape mismatch")</code></td>
+<td><code>(trap E2013 "shape mismatch" (tensor_f64_shape x))</code> or <code>(Res T E)</code></td>
+<td><code>W2005</code>: free-text errors are not repairable</td>
+</tr>
+<tr>
+<td>Six nested <code>let</code>s / <code>dW_DKV2</code> suffixes</td>
+<td>flat <code>let</code> + <code>(rebind dW_dkv ...)</code> / <code>do</code> / <code>block</code></td>
+<td><code>W2004</code>/<code>W2003</code>: pyramids and suffix naming hide scope</td>
+</tr>
+<tr>
+<td><code>loop/recur</code> accumulator just to find the first match</td>
+<td><code>(block found (for ...) (return_from found i) -1)</code></td>
+<td><code>return_from</code> gives scoped early exit</td>
+</tr>
+</tbody>
+</table></div></article><div class="col col-wide doc-links" style="margin:3rem 0 4rem"><a class="btn ghost" href="08-idioms.html">← Previous</a><a class="btn ghost" href="10-pre-output-checklist.html">Next →</a></div>
+<footer class="site"><div class="footer-inner"><div class="footer-left"><a href="../../index.html" class="brand"><img src="../../assets/axiom-logo.svg" alt="" width="22" height="22">AXIOM Super Intelligence</a><p>The programming language for agents that write code. Deterministic by design, compiled to native code with LLVM on Windows and Linux, built to compose intelligence block by block.</p><div class="stamp">v2 language specification · LLVM backend for Windows &amp; Linux · © 2027 axiom-si</div></div><div class="footer-right"><span class="h">Repositories</span><a href="https://github.com/axiom-si/axiom-lang" target="_blank" rel="noopener">axiom-lang · compiler and specification</a><a href="https://github.com/axiom-language/axiom-bcl" target="_blank" rel="noopener">axiom-bcl · base class library</a><a href="https://github.com/axiom-language/deepseek" target="_blank" rel="noopener">deepseek · LLM example</a><a href="https://github.com/axiom-si/unet" target="_blank" rel="noopener">unet · segmentation example</a></div><div class="footer-right"><span class="h">Site</span><a href="../../index.html">Home</a><a href="../../language.html">Language</a><a href="../../bcl.html">BCL</a><a href="../../models.html">Models</a><a href="../../compiler.html">Compiler</a><a href="../../docs.html">Docs</a></div></div></footer>
+<script src="../../assets/site.js"></script>
+</body>
+</html>
+<!-- 注：部分内容可能由AI生成 -->

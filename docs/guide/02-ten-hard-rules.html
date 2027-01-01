@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0f19">
+<meta name="color-scheme" content="dark light">
+<title>2. Hard Rules — 10 Core + 4 v2 (check each one before writing code) · AXIOM</title>
+<meta name="description" content="2. Hard Rules — 10 Core + 4 v2 (check each one before writing code)">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="2. Hard Rules — 10 Core + 4 v2 (check each one before writing code) · AXIOM">
+<meta property="og:description" content="2. Hard Rules — 10 Core + 4 v2 (check each one before writing code)">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="site"><div class="header-inner"><a href="../../index.html" class="wordmark"><img src="../../assets/axiom-logo.svg" alt="" width="26" height="26">axiom<span class="dot">-si</span></a><nav class="primary"><a href="../../index.html">Home</a><a href="../../language.html">Language</a><a href="../../bcl.html">BCL</a><a href="../../models.html">Models</a><a href="../../compiler.html">Compiler</a><a href="../../docs.html" class="active">Docs</a><a href="https://github.com/axiom-si" target="_blank" rel="noopener">GitHub ↗</a><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Theme: dark" title="Theme: dark" onclick="toggleTheme()"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button></nav></div></header>
+<div class="detail-header"><div class="col col-wide"><div class="breadcrumb"><a href="../../index.html">axiom-si</a><span class="sep">/</span>guide · Markdown</div></div><div class="col col-wide"><div class="eyebrow">docs/guide · rendered from <code>docs/guide/02-ten-hard-rules.md</code></div><h1 class="doc-title">2. Hard Rules — 10 Core + 4 v2 (check each one before writing code)</h1><div class="doc-links"><a class="btn ghost" href="../../docs.html">← Documentation index</a><a class="btn ghost" href="../../docs/guide/README.html">Guide chapters</a></div></div></div><article class="doc-md">
+<ol>
+<li><strong>Everything is a prefix call</strong>: <code>(+ a (* b c))</code>. Never write <code>a + b * c</code>. No precedence, no associativity.</li>
+<li><strong>Whitespace is meaningless</strong>: structure is determined solely by parentheses; never express nesting through indentation.</li>
+<li><strong><code>defn</code> must be fully annotated</strong>: <code>(defn f (x Int) (y Int) -&gt; R body...)</code>; <code>-&gt;</code> cannot be omitted.</li>
+<li><strong>Local bindings are immutable</strong>: the only write operation is <code>(set! (at ...) v)</code>; reading a <code>Ref</code> is <code>(at r)</code>; mutating function names end with <code>!</code>.</li>
+<li><strong>Syntax that does not exist</strong>: <code>break</code>, <code>continue</code>, <code>return</code>, <code>case</code>, exceptions, <code>null</code>, infix operators, user macros.</li>
+<li><strong><code>match</code> and <code>cond</code> must be exhaustive</strong>; branches guarded with <code>guard</code> do not count toward coverage.</li>
+<li><strong>No implicit numeric conversion</strong>: <code>Int</code> and <code>F64</code> cannot be mixed; integer division uses <code>div</code>/<code>mod</code>, and <code>/</code> is exact division.</li>
+<li><strong><code>at</code> traps, <code>get</code> returns <code>Opt</code></strong>: out-of-bounds, missing key, and division by zero are all deterministic traps (see Section 7 for every other trap condition).</li>
+<li><strong>Output must be a pure function of input</strong>: containers are ordered, sorting is stable, output uses canonical form, and random numbers use the fixed seeded algorithm.</li>
+<li>
+<p><strong>Do not invent standard library functions</strong>: use only the names and signatures listed in Section 7.</p>
+</li>
+<li>
+<p><strong>Records before tuples</strong>: a value with three or more fields that is read more than once is a <code>record</code> with named fields; literal indexing <code>(at t 2)</code> into a 3+-tuple emits <code>W2001</code> — positions are silent traps. Construct records by name: <code>(Point :x 1 :y 2)</code> (order-free).</p>
+</li>
+<li><strong>Do not mutate a referenced library's record field buffer</strong>: <code>(set! (at (.values t) i) v)</code> on a tensor from another project emits <code>W2006</code>; call the library's mutation API instead (<code>tensor_f64_set!</code> / <code>tensor_f64_acc!</code>).</li>
+<li><strong>Failure is data</strong>: expected failures return <code>(Res T E)</code> and callers use <code>match</code>; violated preconditions use coded <code>(trap E2017 "message" details...)</code> — free-text <code>panic</code> is deprecated (<code>W2005</code>).</li>
+<li><strong>Flat where mathematics is deep</strong>: nested <code>let</code> chains deeper than 4 emit <code>W2004</code>; use a single <code>let</code> with <code>(rebind name value)</code> or <code>(do e1 e2 ... eLast)</code> for sequencing. Scoped early exit uses <code>(block label ... (return_from label value))</code> — <code>return_from</code> cannot cross a <code>loop</code> or function boundary.</li>
+</ol></article><div class="col col-wide doc-links" style="margin:3rem 0 4rem"><a class="btn ghost" href="01-design-motivation.html">← Previous</a><a class="btn ghost" href="03-lexical-rules.html">Next →</a></div>
+<footer class="site"><div class="footer-inner"><div class="footer-left"><a href="../../index.html" class="brand"><img src="../../assets/axiom-logo.svg" alt="" width="22" height="22">AXIOM Super Intelligence</a><p>The programming language for agents that write code. Deterministic by design, compiled to native code with LLVM on Windows and Linux, built to compose intelligence block by block.</p><div class="stamp">v2 language specification · LLVM backend for Windows &amp; Linux · © 2027 axiom-si</div></div><div class="footer-right"><span class="h">Repositories</span><a href="https://github.com/axiom-si/axiom-lang" target="_blank" rel="noopener">axiom-lang · compiler and specification</a><a href="https://github.com/axiom-language/axiom-bcl" target="_blank" rel="noopener">axiom-bcl · base class library</a><a href="https://github.com/axiom-language/deepseek" target="_blank" rel="noopener">deepseek · LLM example</a><a href="https://github.com/axiom-si/unet" target="_blank" rel="noopener">unet · segmentation example</a></div><div class="footer-right"><span class="h">Site</span><a href="../../index.html">Home</a><a href="../../language.html">Language</a><a href="../../bcl.html">BCL</a><a href="../../models.html">Models</a><a href="../../compiler.html">Compiler</a><a href="../../docs.html">Docs</a></div></div></footer>
+<script src="../../assets/site.js"></script>
+</body>
+</html>
+<!-- 注：部分内容可能由AI生成 -->

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0f19">
+<meta name="color-scheme" content="dark light">
+<title>AXIOM Language Skill Document · AXIOM</title>
+<meta name="description" content="AXIOM Language Skill Document">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="AXIOM Language Skill Document · AXIOM">
+<meta property="og:description" content="AXIOM Language Skill Document">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site"><div class="header-inner"><a href="../index.html" class="wordmark"><img src="../assets/axiom-logo.svg" alt="" width="26" height="26">axiom<span class="dot">-si</span></a><nav class="primary"><a href="../index.html">Home</a><a href="../language.html">Language</a><a href="../bcl.html">BCL</a><a href="../models.html">Models</a><a href="../compiler.html">Compiler</a><a href="../docs.html" class="active">Docs</a><a href="https://github.com/axiom-si" target="_blank" rel="noopener">GitHub ↗</a><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Theme: dark" title="Theme: dark" onclick="toggleTheme()"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button></nav></div></header>
+<div class="detail-header"><div class="col col-wide"><div class="breadcrumb"><a href="../index.html">axiom-si</a><span class="sep">/</span>docs · Markdown</div></div><div class="col col-wide"><div class="eyebrow">docs · rendered from <code>SKILL.md</code></div><h1 class="doc-title">AXIOM Language Skill Document</h1><div class="doc-links"><a class="btn ghost" href="../docs.html">← Documentation index</a></div></div></div><article class="doc-md">
+<div class="code-sample"><div class="code" data-lang="markdown"><pre><code>---
+name: axiom-lang
+description: &gt;
+  Use this skill when the user asks to write, modify, review, or explain AXIOM (.axm) code,
+  or asks to implement an AXIOM lexer/compiler. AXIOM is a statically typed S-expression
+  algorithmic language designed for LLM Agents: no infix operators, whitespace-insensitive,
+  arbitrary-precision Int, exact rational Rat, enforced match exhaustiveness, ordered
+  Map/Set, no shadowing, named immutable `record` types with `.field` access and derived equality/order, fully specified standard library, reproducible program output,
+  v2 flat sequencing (`do`, `block`/`return_from`, `rebind`), coded failure (`trap E####`), named record construction and self-verification (`axc verify`),
+  and .NET-like custom annotations `[@name &quot;content&quot;]` for symbol metadata and DebugAudit testing.
+---
+</code></pre></div></div>
+<p>The full agent guide is split by chapter into modular documents under <a href="guide/README.html"><code>docs/guide/</code></a>.</p>
+<h2>v2 language forms (implemented)</h2>
+<p>AXIOM v2 adds flat sequencing, scoped early exit, coded failure and self-verification:
+- <code>(do e1 ... eLast)</code> — sequential evaluation; all but the last must be <code>Unit</code>; returns the last value.
+- <code>(rebind name value)</code> — replace an earlier binding within the same <code>let</code> (no type change).
+- <code>(block label body...)</code> + <code>(return_from label value)</code> — scoped early exit; cannot cross a <code>loop</code> or function boundary.
+- <code>(trap E2017 "message" detail...)</code> — coded deterministic termination; <code>panic</code> is deprecated (<code>W2005</code>).
+- <code>(Rec :field v ...)</code> — order-free named record construction; all fields required.
+- <code>[@invariant "expr"]</code> / <code>[@shape "x [n d]"]</code> / <code>[@pure]</code> — self-verification annotations checked by <code>axc verify</code>.</p>
+<h2>Custom Annotations (quick reference)</h2>
+<ul>
+<li><code>[@name "optional content data"]</code> is <strong>symbol metadata</strong>, not a comment. Stack annotations immediately before <code>defn</code>, <code>def</code>, <code>record</code>, <code>data</code>, <code>use</code>, <code>module</code>, a parameter, a <code>let</code>/<code>loop</code> binding or a record/data field; canonical formatting (<code>axc --fmt</code>) preserves them verbatim.</li>
+<li><code>axc --annotations &lt;file.axm&gt;</code> writes a JSON manifest of every annotation; <code>.axproj</code> builds also produce <code>&lt;outputName&gt;.annotations.json</code>.</li>
+<li>Five compiler-active annotations mirror the .NET attributes documented in <code>G:\GCModeller\...\Debugger\readme.md</code>: <code>[@conditional "DEBUG"]</code> (elides direct calls and argument evaluation unless <code>--define DEBUG</code> is given; only for <code>-&gt; Unit</code> <code>defn</code>), <code>[@caller_arg "p"]</code>, <code>[@caller_file]</code>, <code>[@caller_line]</code>, <code>[@caller_member]</code> (compiler fills omitted trailing <code>Str</code>/<code>Int</code> parameters at the call site with expression text, file path, line, enclosing function name).</li>
+<li>Use <code>axc audit &lt;file.axm|file.axproj&gt;</code> with <code>[@test "title"]</code> for DebugAudit-driven tests; see <a href="https://github.com/axiom-si/axiom-lang/blob/main/bcl/skill/debug-audit.md"><code>bcl/skill/debug-audit.md</code></a>.</li>
+<li>Use <code>axc verify &lt;file.axm|file.axproj&gt; [--report verify.json]</code> to validate <code>[@invariant]</code>/<code>[@shape]</code>/<code>[@pure]</code> annotations, instrument runtime checks, run audit tests and emit a SHA-256-bound <code>verify.json</code>. <code>axc explain E2013</code> lists registered trap codes; <code>W2001</code>/<code>W2003</code>/<code>W2004</code>/<code>W2005</code>/<code>W2006</code> are structural diagnostics.</li>
+<li>CLI v2 architecture: <code>[@cli "Tool" "desc"]</code> on <code>(module ...)</code>, <code>[@export_api "/cmd"]</code>, <code>[@description]</code>, <code>[@usage]</code>, <code>[@example]</code>, <code>[@note]</code> on command <code>defn</code>s, <code>[@argument "--token" "doc" [default]]</code> / <code>[@parameter "--alias"]</code> on v2 typed parameters and <code>[@execute_empty]</code>/<code>[@execute_file]</code>/<code>[@execute_not_found]</code>/<code>[@execute_query]</code> hooks; compile with <code>axc cli &lt;file.axm|file.axproj&gt;</code>. See <a href="https://github.com/axiom-si/axiom-lang/blob/main/bcl/skill/command-line.md"><code>bcl/skill/command-line.md</code></a>.
+See also <a href="README.html"><code>docs/README.md</code></a> for the full documentation index and <a href="specification/README.html"><code>docs/specification/</code></a> for the language design specification.</li>
+</ul>
+<h2>Guide Chapters</h2>
+<div class="tbl-wrap"><table class="spec doc">
+<thead>
+<tr>
+<th>Document</th>
+<th>Chapter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="guide/introduction.html">introduction.md</a></td>
+<td>Title and introduction</td>
+</tr>
+<tr>
+<td><a href="guide/00-when-to-activate.html">00-when-to-activate.md</a></td>
+<td>0. When to Activate / Not Activate</td>
+</tr>
+<tr>
+<td><a href="guide/01-design-motivation.html">01-design-motivation.md</a></td>
+<td>1. Design Motivation</td>
+</tr>
+<tr>
+<td><a href="guide/02-ten-hard-rules.html">02-ten-hard-rules.md</a></td>
+<td>2. Ten Hard Rules</td>
+</tr>
+<tr>
+<td><a href="guide/03-lexical-rules.html">03-lexical-rules.md</a></td>
+<td>3. Lexical Rules</td>
+</tr>
+<tr>
+<td><a href="guide/04-type-system.html">04-type-system.md</a></td>
+<td>4. Type System</td>
+</tr>
+<tr>
+<td><a href="guide/05-syntax-templates.html">05-syntax-templates.md</a></td>
+<td>5. Syntax Templates</td>
+</tr>
+<tr>
+<td><a href="guide/06-numeric-semantics.html">06-numeric-semantics.md</a></td>
+<td>6. Numeric Semantics</td>
+</tr>
+<tr>
+<td><a href="guide/07-standard-library.html">07-standard-library.md</a></td>
+<td>7. Standard Library Quick Reference</td>
+</tr>
+<tr>
+<td><a href="guide/08-idioms.html">08-idioms.md</a></td>
+<td>8. Idioms</td>
+</tr>
+<tr>
+<td><a href="guide/09-common-mistakes.html">09-common-mistakes.md</a></td>
+<td>9. Common Mistakes -&gt; Correct Form</td>
+</tr>
+<tr>
+<td><a href="guide/10-pre-output-checklist.html">10-pre-output-checklist.md</a></td>
+<td>10. Pre-Output Self-Check List</td>
+</tr>
+<tr>
+<td><a href="guide/11-complete-examples.html">11-complete-examples.md</a></td>
+<td>11. Complete Examples</td>
+</tr>
+<tr>
+<td><a href="guide/12-toolchain-diagnostics.html">12-toolchain-diagnostics.md</a></td>
+<td>12. Toolchain, Diagnostics, and Implementation Notes</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Related project files</h2>
+<ul>
+<li><a href="README.html"><code>docs/README.md</code></a> — complete documentation index</li>
+<li><a href="README.html"><code>README.md</code></a> — design specification index</li>
+<li><a href="https://github.com/axiom-si/axiom-lang/blob/main/bcl"><code>bcl/</code></a> — AXIOM-only BCL static library projects (CSV, DataFrame, Stats, Tensor, Cuda, KMeans, FuzzyCmeans, Dbscan, Hclust, Tsne, Umap, NetCdf, Pca, Nmf, Linreg, Ridge, Lasso, Logistic, Svm, RandomForest, Xgboost, Shap, Image, MLP, CNN, GNN, SNN, LNN, Transformer, BERT, T5, NLP, Json, DebugAudit, Xml, Html, Yaml, CommandLine, Svg, Graphics, Rk45, Cvode)</li>
+<li><a href="https://github.com/axiom-si/axiom-lang/blob/main/bcl/skill/debug-audit.md"><code>bcl/skill/debug-audit.md</code></a> — DebugAudit testing skill (<code>[@test]</code>, <code>axc audit</code>, captures, assertions, JSON reports)</li>
+<li><a href="https://github.com/axiom-si/axiom-lang/blob/main/bcl/skill/command-line.md"><code>bcl/skill/command-line.md</code></a> — scibasic CLI v2 framework skill (<code>[@cli]</code>/<code>[@export_api]</code>/<code>[@argument]</code>, <code>axc cli</code>, hooks, help, C/C++ interop)</li>
+<li><a href="https://github.com/axiom-si/axiom-lang/blob/main/scripts/publish-bcl.ps1"><code>scripts/publish-bcl.ps1</code></a> — rebuild BCL static libraries and publish C/C++ headers to <code>dist/include</code> and <code>.lib</code> archives to <code>dist/lib</code></li>
+<li><a href="https://github.com/axiom-si/axiom-lang/blob/main/demo"><code>demo/</code></a> — PCA, MLP and SIMD demo projects</li>
+<li><a href="https://github.com/axiom-si/axiom-lang/blob/main/test"><code>test/</code></a> — test fixtures and <code>run-tests.ps1</code></li>
+</ul></article><div class="col col-wide doc-links" style="margin:3rem 0 4rem"></div>
+<footer class="site"><div class="footer-inner"><div class="footer-left"><a href="../index.html" class="brand"><img src="../assets/axiom-logo.svg" alt="" width="22" height="22">AXIOM Super Intelligence</a><p>The programming language for agents that write code. Deterministic by design, compiled to native code with LLVM on Windows and Linux, built to compose intelligence block by block.</p><div class="stamp">v2 language specification · LLVM backend for Windows &amp; Linux · © 2027 axiom-si</div></div><div class="footer-right"><span class="h">Repositories</span><a href="https://github.com/axiom-si/axiom-lang" target="_blank" rel="noopener">axiom-lang · compiler and specification</a><a href="https://github.com/axiom-language/axiom-bcl" target="_blank" rel="noopener">axiom-bcl · base class library</a><a href="https://github.com/axiom-language/deepseek" target="_blank" rel="noopener">deepseek · LLM example</a><a href="https://github.com/axiom-si/unet" target="_blank" rel="noopener">unet · segmentation example</a></div><div class="footer-right"><span class="h">Site</span><a href="../index.html">Home</a><a href="../language.html">Language</a><a href="../bcl.html">BCL</a><a href="../models.html">Models</a><a href="../compiler.html">Compiler</a><a href="../docs.html">Docs</a></div></div></footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>
+<!-- 注：部分内容可能由AI生成 -->

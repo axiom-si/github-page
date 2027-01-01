@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0f19">
+<meta name="color-scheme" content="dark light">
+<title>8. Example Programs · AXIOM</title>
+<meta name="description" content="8. Example Programs">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="8. Example Programs · AXIOM">
+<meta property="og:description" content="8. Example Programs">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="site"><div class="header-inner"><a href="../../index.html" class="wordmark"><img src="../../assets/axiom-logo.svg" alt="" width="26" height="26">axiom<span class="dot">-si</span></a><nav class="primary"><a href="../../index.html">Home</a><a href="../../language.html">Language</a><a href="../../bcl.html">BCL</a><a href="../../models.html">Models</a><a href="../../compiler.html">Compiler</a><a href="../../docs.html" class="active">Docs</a><a href="https://github.com/axiom-si" target="_blank" rel="noopener">GitHub ↗</a><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Theme: dark" title="Theme: dark" onclick="toggleTheme()"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button></nav></div></header>
+<div class="detail-header"><div class="col col-wide"><div class="breadcrumb"><a href="../../index.html">axiom-si</a><span class="sep">/</span>specification · Markdown</div></div><div class="col col-wide"><div class="eyebrow">docs/specification · rendered from <code>docs/specification/08-example-programs.md</code></div><h1 class="doc-title">8. Example Programs</h1><div class="doc-links"><a class="btn ghost" href="../../docs.html">← Documentation index</a><a class="btn ghost" href="../../docs/specification/README.html">Specification chapters</a></div></div></div><article class="doc-md">
+<h3>8.1 Longest Increasing Subsequence (O(n log n))</h3>
+<div class="code-sample"><div class="code" data-lang="lisp"><pre><code>(use coll [vec push! len lower_bound])
+(defn lis (xs (Vec Int)) -&gt; Int
+  (let ((tails (Vec Int) (vec)))
+    (for (x xs)
+      (let ((p (lower_bound tails x)))
+        (if (= p (len tails))
+            (push! tails x)
+            (set! (at tails p) x))))
+    (len tails)))
+</code></pre></div></div>
+<h3>8.2 0-1 Knapsack</h3>
+<div class="code-sample"><div class="code" data-lang="lisp"><pre><code>(use coll [vec range])
+(defn knapsack (n Int) (cap Int) (ws (Vec Int)) (vs (Vec Int)) -&gt; Int
+  (let ((dp (vec (+ cap 1) 0)))
+    (for (i (range 0 n))
+      (for (c (range cap (- (at ws i) 1) -1))
+        (set! (at dp c)
+              (max (at dp c)
+                   (+ (at dp (- c (at ws i))) (at vs i))))))
+    (at dp cap)))
+</code></pre></div></div>
+<h3>8.3 Expression Evaluation (ADT + Exhaustive Matching)</h3>
+<div class="code-sample"><div class="code" data-lang="lisp"><pre><code>(data Expr ()
+  (Num (val Int))
+  (Add (lhs Expr) (rhs Expr))
+  (Mul (lhs Expr) (rhs Expr))
+  (Neg Expr))
+(defn eval (e Expr) -&gt; Int
+  (match e
+    ((Num n) n)
+    ((Add a b) (+ (eval a) (eval b)))
+    ((Mul a b) (* (eval a) (eval b)))
+    ((Neg a) (- 0 (eval a)))))
+</code></pre></div></div>
+<h3>8.4 Exact Rationals: Harmonic Series</h3>
+<div class="code-sample"><div class="code" data-lang="lisp"><pre><code>(use coll [fold range])
+(use io [println])
+(defn harmonic (n Int) -&gt; Rat
+  (fold (fn (acc i) (+ acc (/ 1 i))) 0 (range 1 (+ n 1))))
+(println (harmonic 10))  ; Outputs 7381/2520 (exact value, not a floating-point approximation)
+</code></pre></div></div>
+<h3>8.5 Dijkstra</h3>
+<div class="code-sample"><div class="code" data-lang="lisp"><pre><code>(use coll [vec push! len tuple])
+(use algo [heap heap_push! heap_pop! heap_len])
+(def big Int 1000000000000000000)  ; Int sentinel: unbounded Int never overflows
+(defn dijkstra (n Int) (adj (Vec (Vec (Tuple Int Int)))) (s Int) -&gt; (Vec Int)
+  (let ((dist (vec n big))
+        (done (vec n false))
+        (h (heap)))
+    (set! (at dist s) 0)
+    (heap_push! h (tuple 0 s))
+    (while (&lt; 0 (heap_len h))
+      (let ((du (heap_pop! h)))
+        (let ((d (at du 0)) (u (at du 1)))
+          (when (not (at done u))
+            (set! (at done u) true)
+            (for ((v w) (at adj u))          ; tuple pattern destructuring
+              (when (&lt; (+ d w) (at dist v))
+                (set! (at dist v) (+ d w))
+                (heap_push! h (tuple (at dist v) v))))))))
+    dist))
+</code></pre></div></div></article><div class="col col-wide doc-links" style="margin:3rem 0 4rem"><a class="btn ghost" href="07-standard-library.html">← Previous</a><a class="btn ghost" href="09-toolchain.html">Next →</a></div>
+<footer class="site"><div class="footer-inner"><div class="footer-left"><a href="../../index.html" class="brand"><img src="../../assets/axiom-logo.svg" alt="" width="22" height="22">AXIOM Super Intelligence</a><p>The programming language for agents that write code. Deterministic by design, compiled to native code with LLVM on Windows and Linux, built to compose intelligence block by block.</p><div class="stamp">v2 language specification · LLVM backend for Windows &amp; Linux · © 2027 axiom-si</div></div><div class="footer-right"><span class="h">Repositories</span><a href="https://github.com/axiom-si/axiom-lang" target="_blank" rel="noopener">axiom-lang · compiler and specification</a><a href="https://github.com/axiom-language/axiom-bcl" target="_blank" rel="noopener">axiom-bcl · base class library</a><a href="https://github.com/axiom-language/deepseek" target="_blank" rel="noopener">deepseek · LLM example</a><a href="https://github.com/axiom-si/unet" target="_blank" rel="noopener">unet · segmentation example</a></div><div class="footer-right"><span class="h">Site</span><a href="../../index.html">Home</a><a href="../../language.html">Language</a><a href="../../bcl.html">BCL</a><a href="../../models.html">Models</a><a href="../../compiler.html">Compiler</a><a href="../../docs.html">Docs</a></div></div></footer>
+<script src="../../assets/site.js"></script>
+</body>
+</html>
+<!-- 注：部分内容可能由AI生成 -->

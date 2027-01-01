@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0f19">
+<meta name="color-scheme" content="dark light">
+<title>7. Standard Library Quick Reference · AXIOM</title>
+<meta name="description" content="7. Standard Library Quick Reference">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="7. Standard Library Quick Reference · AXIOM">
+<meta property="og:description" content="7. Standard Library Quick Reference">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="site"><div class="header-inner"><a href="../../index.html" class="wordmark"><img src="../../assets/axiom-logo.svg" alt="" width="26" height="26">axiom<span class="dot">-si</span></a><nav class="primary"><a href="../../index.html">Home</a><a href="../../language.html">Language</a><a href="../../bcl.html">BCL</a><a href="../../models.html">Models</a><a href="../../compiler.html">Compiler</a><a href="../../docs.html" class="active">Docs</a><a href="https://github.com/axiom-si" target="_blank" rel="noopener">GitHub ↗</a><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Theme: dark" title="Theme: dark" onclick="toggleTheme()"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button></nav></div></header>
+<div class="detail-header"><div class="col col-wide"><div class="breadcrumb"><a href="../../index.html">axiom-si</a><span class="sep">/</span>guide · Markdown</div></div><div class="col col-wide"><div class="eyebrow">docs/guide · rendered from <code>docs/guide/07-standard-library.md</code></div><h1 class="doc-title">7. Standard Library Quick Reference</h1><div class="doc-links"><a class="btn ghost" href="../../docs.html">← Documentation index</a><a class="btn ghost" href="../../docs/guide/README.html">Guide chapters</a></div></div></div><article class="doc-md">
+<blockquote>
+<p>LLVM backend note: all names below are available unqualified (the backend ignores <code>use</code> imports); see Section 12.5 for the exact set of functions/types implemented by the current LLVM backend and its remaining gaps.
+<strong>Rules</strong>: prelude is auto-imported; other modules need <code>use module [names]</code> or <code>use module *</code>. <code>at</code> and <code>set!</code> are core forms (Section 6), always available and never imported — never put them in a <code>use</code> list. Operators used as values are binary (<code>+ : (-&gt; T T T)</code>), so <code>(fold + 0 xs)</code> is valid; unary negation is <code>neg</code> (or <code>(- x)</code>). Signatures use <code>T</code>, <code>K</code>, <code>V</code>, <code>A</code>, <code>B</code>, <code>Acc</code>, <code>Elem</code> as type variables. Only <code>Int</code>/<code>Rat</code> mix (promotes to <code>Rat</code>); no other implicit numeric mix. Types used with <code>=</code>, <code>cmp</code>, <code>Map</code>/<code>Set</code> keys/elements, <code>sort</code>, or ordered traversal must be comparable; function types and opaque handles are compile errors there. <code>!</code> functions return <code>Unit</code> unless stated otherwise (<code>pop!</code>/<code>pop_front!</code>/<code>pop_back!</code> return <code>(Opt T)</code>; <code>heap_pop!</code> returns <code>T</code>).</p>
+</blockquote>
+<h3>Prelude (auto-imported)</h3>
+<div class="tbl-wrap"><table class="spec doc">
+<thead>
+<tr>
+<th>Function / form</th>
+<th>Signature</th>
+<th>Semantics / traps</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>+</code> <code>-</code> <code>*</code></td>
+<td><code>(-&gt; T T T)</code> variadic &gt;= 2 (<code>-</code> also unary)</td>
+<td>Same numeric type; <code>Int</code>/<code>Rat</code> mix promotes to <code>Rat</code>; fixed-width overflow traps</td>
+</tr>
+<tr>
+<td><code>/</code></td>
+<td>see Section 6</td>
+<td>Exact division; F64 by 0 gives IEEE inf/NaN</td>
+</tr>
+<tr>
+<td><code>div</code> <code>mod</code></td>
+<td><code>(-&gt; T T T)</code></td>
+<td>Euclidean; Int/fixed-width same type; zero divisor traps</td>
+</tr>
+<tr>
+<td><code>pow</code></td>
+<td><code>(-&gt; T Int T)</code></td>
+<td>T ∈ {Int,Rat,F64}; exp&lt;0 traps; <code>pow 0 0</code> = 1</td>
+</tr>
+<tr>
+<td><code>abs</code> <code>neg</code></td>
+<td><code>(-&gt; T T)</code></td>
+<td>Fixed-width min overflows -&gt; trap</td>
+</tr>
+<tr>
+<td><code>min</code> <code>max</code></td>
+<td><code>(-&gt; T T T)</code> variadic &gt;= 2</td>
+<td>Total order by <code>cmp</code> (F64 uses total_cmp)</td>
+</tr>
+<tr>
+<td><code>gcd</code> <code>lcm</code></td>
+<td><code>(-&gt; Int Int Int)</code></td>
+<td>Non-negative; gcd(0,0)=0; lcm(x,0)=0</td>
+</tr>
+<tr>
+<td><code>=</code></td>
+<td><code>(-&gt; T T Bool)</code> chainable</td>
+<td>Structural; F64 IEEE (NaN unequal to all); no functions/handles</td>
+</tr>
+<tr>
+<td><code>!=</code></td>
+<td><code>(-&gt; T T Bool)</code> exactly 2</td>
+<td><code>(not (= a b))</code></td>
+</tr>
+<tr>
+<td><code>&lt;</code> <code>&lt;=</code> <code>&gt;</code> <code>&gt;=</code></td>
+<td><code>(-&gt; T T Bool)</code> chainable</td>
+<td>Adjacent chaining <code>(&lt; a b c)</code>; F64 IEEE comparisons</td>
+</tr>
+<tr>
+<td><code>cmp</code></td>
+<td><code>(-&gt; T T Ordering)</code></td>
+<td>Total order; F64 via <code>total_cmp</code>; containers lexicographic; <code>None &lt; Some</code>; <code>Ok &lt; Err</code></td>
+</tr>
+<tr>
+<td><code>not</code> <code>xor</code></td>
+<td><code>(-&gt; Bool Bool Bool)</code> for xor; <code>not : Bool-&gt;Bool</code></td>
+<td>Boolean</td>
+</tr>
+<tr>
+<td><code>and</code> <code>or</code></td>
+<td>special forms</td>
+<td>Short-circuit; <code>(and)</code>=true, <code>(or)</code>=false</td>
+</tr>
+<tr>
+<td><code>even?</code> <code>odd?</code></td>
+<td><code>(-&gt; Int Bool)</code></td>
+<td>Parity</td>
+</tr>
+<tr>
+<td><code>toF64</code> <code>toRat</code> <code>toInt</code></td>
+<td>see Section 6</td>
+<td>Explicit only</td>
+</tr>
+<tr>
+<td><code>floor</code> <code>ceil</code> <code>trunc</code> <code>round</code></td>
+<td><code>F64-&gt;F64</code>; <code>Rat-&gt;Int</code>; <code>Int-&gt;Int</code></td>
+<td><code>round</code> ties-to-even</td>
+</tr>
+<tr>
+<td><code>sqrt</code> <code>exp</code> <code>log</code> <code>sin</code> <code>cos</code> <code>tan</code></td>
+<td><code>(-&gt; F64 F64)</code></td>
+<td>IEEE; no traps on domain</td>
+</tr>
+<tr>
+<td><code>pi</code> <code>inf</code> <code>nan</code></td>
+<td><code>F64</code> constants</td>
+<td>Not functions</td>
+</tr>
+<tr>
+<td><code>nan?</code></td>
+<td><code>(-&gt; F64 Bool)</code></td>
+<td>True iff NaN</td>
+</tr>
+<tr>
+<td><code>total_cmp</code></td>
+<td><code>(-&gt; F64 F64 Ordering)</code></td>
+<td>IEEE totalOrder (-0 &lt; +0)</td>
+</tr>
+<tr>
+<td><code>wrap+</code> <code>wrap-</code> <code>wrap*</code></td>
+<td><code>(-&gt; T T T)</code></td>
+<td>Fixed-width only, wrapping</td>
+</tr>
+<tr>
+<td><code>trap</code></td>
+<td><code>(trap CODE msg detail...)</code></td>
+<td>Coded failure; <code>CODE</code> must be registered (<code>E1008</code> otherwise); stderr <code>trap &lt;CODE&gt;: &lt;message&gt;</code>, exit 1; <code>panic</code> is deprecated (<code>W2005</code>)</td>
+</tr>
+<tr>
+<td><code>toI8 toI16 toI32 toI64 toU8 toU16 toU32 toU64</code></td>
+<td><code>(-&gt; T T')</code></td>
+<td>T = Int or fixed-width; out of range traps</td>
+</tr>
+<tr>
+<td>### <code>coll</code> (collections)</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Map construction</strong>: literal <code>{}</code> / <code>{k1 v1 ...}</code> only (there is no <code>(map ...)</code> constructor). Duplicate literal keys keep the last value. <code>map</code> is the higher-order function.</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Construction</strong></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Function</td>
+<td>Signature</td>
+<td>Semantics / traps</td>
+</tr>
+<tr>
+<td>---</td>
+<td>---</td>
+<td>---</td>
+</tr>
+<tr>
+<td><code>(vec)</code></td>
+<td><code>(-&gt; (Vec T))</code></td>
+<td>Empty Vec</td>
+</tr>
+<tr>
+<td><code>vec</code></td>
+<td><code>(-&gt; Int T (Vec T))</code></td>
+<td><code>n&gt;=0</code> else trap; <code>n</code> references to <code>x</code> (shallow fill)</td>
+</tr>
+<tr>
+<td><code>arr</code></td>
+<td><code>(-&gt; Int T (Arr T))</code></td>
+<td>Fixed length, same shallow fill; <code>n&gt;=0</code> else trap</td>
+</tr>
+<tr>
+<td><code>list</code></td>
+<td><code>(-&gt; T* (List T))</code></td>
+<td><code>(list)</code> = Nil</td>
+</tr>
+<tr>
+<td><code>set</code></td>
+<td><code>(-&gt; T* (Set T))</code></td>
+<td>Ordered set, duplicates collapse by <code>=</code></td>
+</tr>
+<tr>
+<td><code>tuple</code></td>
+<td><code>(-&gt; T1 T2 ... (Tuple ...))</code></td>
+<td>At least 2 args; use only for ad-hoc pairs — model structured objects with <code>record</code></td>
+</tr>
+<tr>
+<td><code>ref</code></td>
+<td><code>(-&gt; T (Ref T))</code></td>
+<td>New Ref cell</td>
+</tr>
+<tr>
+<td><strong>Access</strong></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Function</td>
+<td>Signature</td>
+<td>Semantics / traps</td>
+</tr>
+<tr>
+<td>---</td>
+<td>---</td>
+<td>---</td>
+</tr>
+<tr>
+<td><code>at</code></td>
+<td>place/value</td>
+<td>Vec/Arr index OOB traps; Str code-point index -&gt; Char; Bytes index -&gt; U8; Map missing key traps; Tuple index OOB traps; Ref <code>(at r)</code> reads; chained <code>(at x i j)</code>; List not indexable</td>
+</tr>
+<tr>
+<td><code>get</code></td>
+<td>total <code>at</code></td>
+<td>Returns <code>(Opt T)</code>; OOB/negative/missing -&gt; None; supports Vec/Arr/Str/Bytes/Map/Tuple; not Ref/List</td>
+</tr>
+<tr>
+<td><code>len</code></td>
+<td><code>(-&gt; T Int)</code></td>
+<td>Str code points; Bytes bytes; Vec/Arr/List/Set/Map element count; Heap/Deque count; Graph vertices</td>
+</tr>
+<tr>
+<td><code>keys</code> <code>values</code></td>
+<td><code>(-&gt; (Map K V) (Vec K))</code> / <code>(Vec V)</code></td>
+<td>Ascending key order</td>
+</tr>
+<tr>
+<td><strong>Mutation</strong> (<code>set!</code> writes: Vec/Arr OOB traps, Map missing inserts, Ref writes; <code>set!</code> returns Unit)</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Function</td>
+<td>Signature</td>
+<td>Semantics / traps</td>
+</tr>
+<tr>
+<td>---</td>
+<td>---</td>
+<td>---</td>
+</tr>
+<tr>
+<td><code>set!</code></td>
+<td>special form</td>
+<td><code>(set! (at ...) e)</code></td>
+</tr>
+<tr>
+<td><code>push!</code></td>
+<td><code>(-&gt; (Vec T) T ())</code></td>
+<td>Append</td>
+</tr>
+<tr>
+<td><code>pop!</code></td>
+<td><code>(-&gt; (Vec T) (Opt T))</code></td>
+<td>Remove/return last, None if empty</td>
+</tr>
+<tr>
+<td><code>insert!</code></td>
+<td><code>(-&gt; (Vec T) Int T ())</code></td>
+<td>Insert before index <code>0..len</code> else trap</td>
+</tr>
+<tr>
+<td><code>erase!</code></td>
+<td><code>(Vec T) Int -&gt; ()</code>; <code>(Map K V) K -&gt; ()</code>; <code>(Set T) T -&gt; ()</code></td>
+<td>Vec OOB traps; Map/Set remove if present, else no-op</td>
+</tr>
+<tr>
+<td><code>clear!</code></td>
+<td><code>Vec/Map/Set/Heap/Deque -&gt; ()</code></td>
+<td>Remove all</td>
+</tr>
+<tr>
+<td><code>sort!</code></td>
+<td><code>(-&gt; (Vec T) ())</code></td>
+<td>In-place stable ascending <code>cmp</code></td>
+</tr>
+<tr>
+<td><code>reverse!</code></td>
+<td><code>(-&gt; (Vec T) ())</code></td>
+<td>In-place</td>
+</tr>
+<tr>
+<td><strong>Transformation</strong></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Function</td>
+<td>Signature</td>
+<td>Semantics</td>
+</tr>
+<tr>
+<td>---</td>
+<td>---</td>
+<td>---</td>
+</tr>
+<tr>
+<td><code>map</code></td>
+<td><code>(-&gt; (-&gt; A B) (Vec A) (Vec B))</code></td>
+<td>New Vec, order preserved</td>
+</tr>
+<tr>
+<td><code>filter</code></td>
+<td><code>(-&gt; (-&gt; A Bool) (Vec A) (Vec A))</code></td>
+<td>New Vec</td>
+</tr>
+<tr>
+<td><code>fold</code></td>
+<td><code>(-&gt; (-&gt; Acc Elem Acc) Acc (Vec Elem) Acc)</code></td>
+<td>Left fold</td>
+</tr>
+<tr>
+<td><code>fold_right</code></td>
+<td><code>(-&gt; (-&gt; Elem Acc Acc) Acc (Vec Elem) Acc)</code></td>
+<td>Right fold</td>
+</tr>
+<tr>
+<td><code>zip</code></td>
+<td><code>(-&gt; (Vec A) (Vec B) (Vec (Tuple A B)))</code></td>
+<td>Truncates to shorter</td>
+</tr>
+<tr>
+<td><code>enumerate</code></td>
+<td><code>(-&gt; (Vec A) (Vec (Tuple Int A)))</code></td>
+<td><code>(i, x)</code> from 0</td>
+</tr>
+<tr>
+<td><code>range</code></td>
+<td><code>(-&gt; Int (Vec Int))</code>; <code>(-&gt; Int Int (Vec Int))</code>; <code>(-&gt; Int Int Int (Vec Int))</code></td>
+<td>Eager Vec. <code>(range n)</code>: <code>[0,n)</code> step 1, empty if n&lt;0; <code>(range a b)</code>: step 1 <code>[a,b)</code>, empty if a&gt;=b; <code>(range a b step)</code>: step=0 traps; positive requires a<b, negative requires a>b, else empty</td>
+</tr>
+<tr>
+<td><code>slice</code></td>
+<td><code>(Vec A) Int Int -&gt; (Vec A)</code>; <code>Str Int Int -&gt; Str</code></td>
+<td>Copy <code>[start,end)</code>; <code>0&lt;=start&lt;=end&lt;=len</code> else trap</td>
+</tr>
+<tr>
+<td><code>append</code></td>
+<td><code>(Vec A) (Vec A) -&gt; (Vec A)</code>; <code>Str Str -&gt; Str</code></td>
+<td>New concatenated value</td>
+</tr>
+<tr>
+<td><code>concat</code></td>
+<td><code>(-&gt; (Vec (Vec A)) (Vec A))</code></td>
+<td>Flatten one level</td>
+</tr>
+<tr>
+<td><code>flat</code></td>
+<td><code>(-&gt; (-&gt; A (Vec B)) (Vec A) (Vec B))</code></td>
+<td>Map to Vec then concatenate</td>
+</tr>
+<tr>
+<td><strong>Aggregation</strong></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Function</td>
+<td>Signature</td>
+<td>Semantics</td>
+</tr>
+<tr>
+<td>---</td>
+<td>---</td>
+<td>---</td>
+</tr>
+<tr>
+<td><code>sum</code> <code>prod</code></td>
+<td><code>(-&gt; (Vec T) T)</code></td>
+<td>Numeric T; empty sum = 0, empty product = 1 (in T)</td>
+</tr>
+<tr>
+<td><code>count</code></td>
+<td><code>(-&gt; (-&gt; A Bool) (Vec A) Int)</code></td>
+<td>Count matching</td>
+</tr>
+<tr>
+<td><code>find</code></td>
+<td><code>(-&gt; (-&gt; A Bool) (Vec A) (Opt A))</code></td>
+<td>First matching</td>
+</tr>
+<tr>
+<td><code>index_of</code></td>
+<td><code>(-&gt; (Vec A) A (Opt Int))</code></td>
+<td>First index with <code>=</code></td>
+</tr>
+<tr>
+<td><code>contains?</code></td>
+<td><code>(Vec A) A -&gt; Bool</code>; <code>(Set T) T -&gt; Bool</code>; <code>(Map K V) K -&gt; Bool</code></td>
+<td>Membership/key presence</td>
+</tr>
+<tr>
+<td><code>min_of</code> <code>max_of</code></td>
+<td><code>(-&gt; (Vec T) (Opt T))</code></td>
+<td>By <code>cmp</code>; None if empty</td>
+</tr>
+<tr>
+<td><strong>Sorting / searching</strong></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Function</td>
+<td>Signature</td>
+<td>Semantics</td>
+</tr>
+<tr>
+<td>---</td>
+<td>---</td>
+<td>---</td>
+</tr>
+<tr>
+<td><code>sort</code></td>
+<td><code>(-&gt; (Vec T) (Vec T))</code></td>
+<td>New stable ascending <code>cmp</code></td>
+</tr>
+<tr>
+<td><code>sort_by_key</code></td>
+<td><code>(-&gt; (-&gt; A K) (Vec A) (Vec A))</code></td>
+<td>New stable; key called once per element left-to-right</td>
+</tr>
+<tr>
+<td><code>sort_by</code></td>
+<td><code>(-&gt; (-&gt; A A Ordering) (Vec A) (Vec A))</code></td>
+<td>New stable; comparator must be a strict weak order (precondition)</td>
+</tr>
+<tr>
+<td><code>binary_search</code></td>
+<td><code>(-&gt; (Vec T) T Bool)</code></td>
+<td>Sorted input required; membership under <code>cmp</code></td>
+</tr>
+<tr>
+<td><code>lower_bound</code></td>
+<td><code>(-&gt; (Vec T) T Int)</code></td>
+<td>First <code>i</code> with <code>xs[i] &gt;= x</code> (by cmp), else len</td>
+</tr>
+<tr>
+<td><code>upper_bound</code></td>
+<td><code>(-&gt; (Vec T) T Int)</code></td>
+<td>First <code>i</code> with <code>xs[i] &gt; x</code> (by cmp), else len</td>
+</tr>
+<tr>
+<td><strong>Sequences</strong></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Function</td>
+<td>Signature</td>
+<td>Semantics</td>
+</tr>
+<tr>
+<td>---</td>
+<td>---</td>
+<td>---</td>
+</tr>
+<tr>
+<td><code>prefix_sums</code></td>
+<td><code>(-&gt; (Vec T) (Vec T))</code></td>
+<td>Length len+1: <code>r[0]=0</code>, <code>r[i+1]=r[i]+xs[i]</code></td>
+</tr>
+<tr>
+<td><code>accumulate</code></td>
+<td><code>(-&gt; (-&gt; Acc Elem Acc) Acc (Vec Elem) (Vec Acc))</code></td>
+<td>Length len+1: <code>r[0]=init</code>, <code>r[i+1]=f(r[i],xs[i])</code></td>
+</tr>
+<tr>
+<td><code>unique</code></td>
+<td><code>(-&gt; (Vec T) (Vec T))</code></td>
+<td>Dedupe by <code>=</code>, first occurrence preserved</td>
+</tr>
+<tr>
+<td><code>group_by</code></td>
+<td><code>(-&gt; (-&gt; A K) (Vec A) (Map K (Vec A)))</code></td>
+<td>Key called once per element left-to-right; stable groups; Map ordered</td>
+</tr>
+<tr>
+<td>### <code>math</code> (number theory, combinatorics, matrices as <code>(Vec (Vec T))</code> with independent rows)</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Function</td>
+<td>Signature</td>
+<td>Semantics / traps</td>
+</tr>
+<tr>
+<td>---</td>
+<td>---</td>
+<td>---</td>
+</tr>
+<tr>
+<td><code>isqrt</code></td>
+<td><code>(-&gt; Int Int)</code></td>
+<td>n&gt;=0 else trap; floor sqrt</td>
+</tr>
+<tr>
+<td><code>powmod</code></td>
+<td><code>(-&gt; Int Int Int Int)</code></td>
+<td><code>(powmod a e m)</code>: e&gt;=0, m&gt;=1 else trap; result in <code>[0,m)</code></td>
+</tr>
+<tr>
+<td><code>invmod</code></td>
+<td><code>(-&gt; Int Int (Opt Int))</code></td>
+<td><code>(invmod a m)</code>: m&gt;=1 else trap; inverse or None</td>
+</tr>
+<tr>
+<td><code>is_prime</code></td>
+<td><code>(-&gt; Int Bool)</code></td>
+<td>n&lt;2 false; exact</td>
+</tr>
+<tr>
+<td><code>factorize</code></td>
+<td><code>(-&gt; Int (Map Int Int))</code></td>
+<td>n&gt;=1 else trap; prime-&gt;exponent ascending; <code>factorize 1</code> = <code>{}</code></td>
+</tr>
+<tr>
+<td><code>sieve</code></td>
+<td><code>(-&gt; Int (Vec Int))</code></td>
+<td>Primes <code>&lt;= n</code> ascending; n&lt;2 -&gt; <code>[]</code></td>
+</tr>
+<tr>
+<td><code>ncr</code> <code>npr</code></td>
+<td><code>(-&gt; Int Int Int)</code></td>
+<td>n&gt;=0 else trap; k&lt;0 or k&gt;n -&gt; 0</td>
+</tr>
+<tr>
+<td><code>catalan</code></td>
+<td><code>(-&gt; Int Int)</code></td>
+<td>n&gt;=0 else trap; C_0=1</td>
+</tr>
+<tr>
+<td><code>fib</code></td>
+<td><code>(-&gt; Int Int)</code></td>
+<td>n&gt;=0 else trap; F_0=0, F_1=1</td>
+</tr>
+<tr>
+<td><code>mat</code></td>
+<td><code>(-&gt; Int Int T (Vec (Vec T)))</code></td>
+<td>n,m&gt;=0 else trap; n independent rows of m refs to x</td>
+</tr>
+<tr>
+<td><code>matmul</code></td>
+<td><code>(Vec (Vec T)) (Vec (Vec T)) -&gt; (Vec (Vec T))</code></td>
+<td>Inner dims equal else trap; new matrix</td>
+</tr>
+<tr>
+<td><code>matpow</code></td>
+<td><code>(-&gt; (Vec (Vec T)) Int (Vec (Vec T)))</code></td>
+<td>Square, e&gt;=0 else trap; e=0 identity</td>
+</tr>
+<tr>
+<td><code>transpose</code></td>
+<td><code>(-&gt; (Vec (Vec T)) (Vec (Vec T)))</code></td>
+<td>Equal row lengths else trap</td>
+</tr>
+<tr>
+<td><code>identity</code></td>
+<td><code>(-&gt; Int (Vec (Vec T)))</code></td>
+<td>n&gt;=0 else trap; T from context, default Int</td>
+</tr>
+<tr>
+<td>### <code>algo</code> (indices 0-based; opaque handles)</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Function</td>
+<td>Signature</td>
+<td>Semantics / traps</td>
+</tr>
+<tr>
+<td>---</td>
+<td>---</td>
+<td>---</td>
+</tr>
+<tr>
+<td><code>dsu</code></td>
+<td><code>(-&gt; Int Dsu)</code></td>
+<td>n&gt;=0 else trap; elements 0..n-1</td>
+</tr>
+<tr>
+<td><code>dsu_find</code></td>
+<td><code>(-&gt; Dsu Int Int)</code></td>
+<td>Representative (path compression); invalid index traps</td>
+</tr>
+<tr>
+<td><code>dsu_union</code></td>
+<td><code>(-&gt; Dsu Int Int Bool)</code></td>
+<td>Merge sets; true iff merged; invalid index traps</td>
+</tr>
+<tr>
+<td><code>segtree</code></td>
+<td><code>(-&gt; Int (-&gt; T T T) T (SegTree T))</code></td>
+<td>n&gt;=0 else trap; f associative and e identity (precondition); leaves start at e</td>
+</tr>
+<tr>
+<td><code>segtree_set!</code></td>
+<td><code>(-&gt; (SegTree T) Int T ())</code></td>
+<td>0&lt;=i&lt;n else trap</td>
+</tr>
+<tr>
+<td><code>segtree_fold</code></td>
+<td><code>(-&gt; (SegTree T) Int Int T)</code></td>
+<td><code>[l,r)</code>, 0&lt;=l&lt;=r&lt;=n else trap; l=r returns e</td>
+</tr>
+<tr>
+<td><code>fenwick</code></td>
+<td><code>(-&gt; Int (Fenwick T))</code></td>
+<td>n&gt;=0 else trap; zeros in T (T from context, default Int)</td>
+</tr>
+<tr>
+<td><code>bit_add!</code></td>
+<td><code>(-&gt; (Fenwick T) Int T ())</code></td>
+<td>0&lt;=i&lt;n else trap; adds delta</td>
+</tr>
+<tr>
+<td><code>bit_sum</code></td>
+<td><code>(-&gt; (Fenwick T) Int T)</code></td>
+<td>Sum of <code>[0,i)</code>, 0&lt;=i&lt;=n else trap</td>
+</tr>
+<tr>
+<td><code>heap</code></td>
+<td><code>(-&gt; (Heap T))</code></td>
+<td>Empty min-heap by <code>cmp</code></td>
+</tr>
+<tr>
+<td><code>heap_push!</code></td>
+<td><code>(-&gt; (Heap T) T ())</code></td>
+<td>Insert</td>
+</tr>
+<tr>
+<td><code>heap_pop!</code></td>
+<td><code>(-&gt; (Heap T) T)</code></td>
+<td>Remove/return min; empty traps</td>
+</tr>
+<tr>
+<td><code>heap_peek</code></td>
+<td><code>(-&gt; (Heap T) T)</code></td>
+<td>Min without removing; empty traps</td>
+</tr>
+<tr>
+<td><code>heap_len</code></td>
+<td><code>(-&gt; (Heap T) Int)</code></td>
+<td>Size</td>
+</tr>
+<tr>
+<td><code>deque</code></td>
+<td><code>(-&gt; (Deque T))</code></td>
+<td>Empty deque</td>
+</tr>
+<tr>
+<td><code>push_front!</code> <code>push_back!</code></td>
+<td><code>(-&gt; (Deque T) T ())</code></td>
+<td>Insert at end</td>
+</tr>
+<tr>
+<td><code>pop_front!</code> <code>pop_back!</code></td>
+<td><code>(-&gt; (Deque T) (Opt T))</code></td>
+<td>Remove/return end, None if empty</td>
+</tr>
+<tr>
+<td><code>graph</code></td>
+<td><code>(-&gt; Int Graph)</code></td>
+<td>n&gt;=0 else trap; directed simple weighted graph, vertices 0..n-1</td>
+</tr>
+<tr>
+<td><code>add_edge!</code></td>
+<td><code>(-&gt; Graph Int Int Int ())</code></td>
+<td><code>(add_edge! g u v w)</code>: edge u-&gt;v weight w; indices in range else trap; duplicate (u,v) replaces weight</td>
+</tr>
+<tr>
+<td><code>bfs</code></td>
+<td><code>(-&gt; Graph Int (Vec Int))</code></td>
+<td>Edge-count distances from s (weights ignored), -1 unreachable; s in range else trap</td>
+</tr>
+<tr>
+<td><code>dfs</code></td>
+<td><code>(-&gt; Graph Int (Vec Int))</code></td>
+<td>Preorder from s, neighbors ascending by target; s in range else trap</td>
+</tr>
+<tr>
+<td><code>dijkstra</code></td>
+<td><code>(-&gt; Graph Int (Vec (Opt Int)))</code></td>
+<td>Non-negative weights required; any negative edge traps; unreachable None</td>
+</tr>
+<tr>
+<td><code>bellman_ford</code></td>
+<td><code>(-&gt; Graph Int (Opt (Vec (Opt Int))))</code></td>
+<td>None if negative cycle reachable from s; else Some distances</td>
+</tr>
+<tr>
+<td><code>floyd</code></td>
+<td><code>(-&gt; Graph (Opt (Vec (Vec (Opt Int)))))</code></td>
+<td>All-pairs; None if any negative cycle</td>
+</tr>
+<tr>
+<td><code>topo_sort</code></td>
+<td><code>(-&gt; Graph (Opt (Vec Int)))</code></td>
+<td>Kahn; smallest index tie-break; None if cyclic</td>
+</tr>
+<tr>
+<td><code>scc</code></td>
+<td><code>(-&gt; Graph (Vec (Vec Int)))</code></td>
+<td>Components canonical: vertices ascending; components by smallest vertex ascending</td>
+</tr>
+<tr>
+<td>### <code>str</code> / <code>io</code> / <code>test</code> / <code>rand</code></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Module</td>
+<td>Function</td>
+<td>Signature</td>
+</tr>
+<tr>
+<td>---</td>
+<td>---</td>
+<td>---</td>
+</tr>
+<tr>
+<td><code>str</code></td>
+<td><code>str</code></td>
+<td><code>(-&gt; T Str)</code></td>
+</tr>
+<tr>
+<td><code>str</code></td>
+<td><code>chars</code></td>
+<td><code>(-&gt; Str (Vec Char))</code></td>
+</tr>
+<tr>
+<td><code>str</code></td>
+<td><code>bytes</code></td>
+<td><code>(-&gt; Str Bytes)</code></td>
+</tr>
+<tr>
+<td><code>str</code></td>
+<td><code>split</code></td>
+<td><code>(-&gt; Str Str (Vec Str))</code></td>
+</tr>
+<tr>
+<td><code>str</code></td>
+<td><code>join</code></td>
+<td><code>(-&gt; Str (Vec Str) Str)</code></td>
+</tr>
+<tr>
+<td><code>str</code></td>
+<td><code>parse_int</code></td>
+<td><code>(-&gt; Str (Opt Int))</code></td>
+</tr>
+<tr>
+<td><code>str</code></td>
+<td><code>parse_rat</code></td>
+<td><code>(-&gt; Str (Opt Rat))</code></td>
+</tr>
+<tr>
+<td><code>str</code></td>
+<td><code>parse_f64</code></td>
+<td><code>(-&gt; Str (Opt F64))</code></td>
+</tr>
+<tr>
+<td><code>str</code></td>
+<td><code>fmt</code></td>
+<td><code>(-&gt; Str T* Str)</code></td>
+</tr>
+<tr>
+<td><code>str</code></td>
+<td><code>char_at</code></td>
+<td><code>(-&gt; Str Int (Opt Char))</code></td>
+</tr>
+<tr>
+<td><code>str</code></td>
+<td><code>ord</code></td>
+<td><code>(-&gt; Char Int)</code></td>
+</tr>
+<tr>
+<td><code>str</code></td>
+<td><code>chr</code></td>
+<td><code>(-&gt; Int Char)</code></td>
+</tr>
+<tr>
+<td><code>str</code></td>
+<td><code>starts_with?</code> <code>ends_with?</code></td>
+<td><code>(-&gt; Str Str Bool)</code></td>
+</tr>
+<tr>
+<td><code>str</code></td>
+<td><code>find_str</code></td>
+<td><code>(-&gt; Str Str (Opt Int))</code></td>
+</tr>
+<tr>
+<td><code>str</code></td>
+<td><code>trim</code></td>
+<td><code>(-&gt; Str Str)</code></td>
+</tr>
+<tr>
+<td><code>io</code></td>
+<td><code>read_line</code></td>
+<td><code>(-&gt; (Opt Str))</code></td>
+</tr>
+<tr>
+<td><code>io</code></td>
+<td><code>read_int</code></td>
+<td><code>(-&gt; Int)</code></td>
+</tr>
+<tr>
+<td><code>io</code></td>
+<td><code>read_ints</code></td>
+<td><code>(-&gt; (Vec Int))</code></td>
+</tr>
+<tr>
+<td><code>io</code></td>
+<td><code>read_all</code></td>
+<td><code>(-&gt; Str)</code></td>
+</tr>
+<tr>
+<td><code>io</code></td>
+<td><code>read_bytes</code></td>
+<td><code>(-&gt; Bytes)</code></td>
+</tr>
+<tr>
+<td><code>io</code></td>
+<td><code>print</code> <code>println</code></td>
+<td><code>(-&gt; T ())</code></td>
+</tr>
+<tr>
+<td><code>io</code></td>
+<td><code>write</code></td>
+<td><code>(-&gt; Str ())</code></td>
+</tr>
+<tr>
+<td><code>io</code></td>
+<td><code>eprint</code> <code>eprintln</code></td>
+<td><code>(-&gt; T ())</code></td>
+</tr>
+<tr>
+<td><code>io</code></td>
+<td><code>flush!</code></td>
+<td><code>(-&gt; Unit)</code></td>
+</tr>
+<tr>
+<td><code>test</code></td>
+<td><code>assert!</code></td>
+<td><code>(-&gt; Bool ())</code></td>
+</tr>
+<tr>
+<td><code>test</code></td>
+<td><code>assert=</code></td>
+<td><code>(-&gt; T T ())</code></td>
+</tr>
+<tr>
+<td><code>test</code></td>
+<td><code>assert_close!</code></td>
+<td><code>(-&gt; F64 F64 F64 ())</code></td>
+</tr>
+<tr>
+<td><code>rand</code></td>
+<td><code>rng</code></td>
+<td><code>(-&gt; Int Rng)</code></td>
+</tr>
+<tr>
+<td><code>rand</code></td>
+<td><code>next_int</code></td>
+<td><code>(-&gt; Rng Int)</code></td>
+</tr>
+<tr>
+<td><code>rand</code></td>
+<td><code>next_f64</code></td>
+<td><code>(-&gt; Rng F64)</code></td>
+</tr>
+<tr>
+<td><code>rand</code></td>
+<td><code>shuffle!</code></td>
+<td><code>(-&gt; Rng (Vec T) ())</code></td>
+</tr>
+<tr>
+<td><strong>IO conventions</strong>: <code>println</code> prints canonical form + newline; <code>fmt "{} {}" a b</code>; <code>read_ints</code> reads all remaining integers into <code>(Vec Int)</code>; <code>read_line</code> returns <code>Opt Str</code> (None at EOF). Basic IO functions are in <code>io</code>, not the prelude: write <code>(use io [read_int println])</code> when you use them.</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>### <code>simd</code> — SIMD vectors (LLVM backend extension, prelude builtins)</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Fixed-width SIMD vectors lower to LLVM <code>&lt;N x T&gt;</code> so numeric loops process multiple lanes per operation. No new syntax and no <code>use</code> are required: vector types are ordinary type applications and all SIMD operations are prelude functions.</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Types</strong>: <code>(V2 T)</code> <code>(V4 T)</code> <code>(V8 T)</code> <code>(V16 T)</code> where lane type <code>T</code> ∈ <code>{F64, F32, I64/U64, I32/U32, I16/U16, I8/U8}</code>; <code>(VN Bool)</code> is the comparison-mask type (LLVM <code>&lt;N x i1&gt;</code>). Lane types are explicit: scalar/vector mixing and mixed vector types are compile errors — use a splat builtin to broadcast a scalar.</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Function / form</td>
+<td>Signature / semantics</td>
+<td></td>
+</tr>
+<tr>
+<td>---</td>
+<td>---</td>
+<td></td>
+</tr>
+<tr>
+<td><code>v2</code> <code>v4</code> <code>v8</code> <code>v16</code></td>
+<td><code>(vN x0 ... xN-1)</code> construct a vector from N scalar lanes (all same type, numeric or Bool)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>v2_splat</code> <code>v4_splat</code> <code>v8_splat</code> <code>v16_splat</code></td>
+<td><code>(vN_splat x)</code> broadcast a scalar to all N lanes</td>
+<td></td>
+</tr>
+<tr>
+<td><code>v2_load</code> <code>v4_load</code> <code>v8_load</code> <code>v16_load</code></td>
+<td><code>(vN_load arr i)</code> load N consecutive elements from <code>(Arr T)</code>/<code>(Vec T)</code> at element index i (element-aligned, no bounds checks)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>v2_store</code> <code>v4_store</code> <code>v8_store</code> <code>v16_store</code></td>
+<td><code>(vN_store arr i v)</code> store N lanes to <code>arr[i .. i+N-1]</code>; returns <code>Unit</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>+</code> <code>-</code> <code>*</code> <code>/</code></td>
+<td>element-wise on identical vector types (<code>-</code> unary allowed; <code>/</code> only F32/F64 lanes)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>neg</code> <code>abs</code> <code>min</code> <code>max</code></td>
+<td>element-wise unary/min/max</td>
+<td></td>
+</tr>
+<tr>
+<td><code>fma</code></td>
+<td><code>(fma a b c)</code> fused multiply-add on scalar or vector F32/F64 (<code>llvm.fma</code>)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>sqrt</code></td>
+<td><code>(sqrt x)</code> IEEE sqrt on scalar or vector F32/F64 (<code>llvm.sqrt</code>)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>=</code> <code>!=</code> <code>&lt;</code> <code>&lt;=</code> <code>&gt;</code> <code>&gt;=</code></td>
+<td>exactly 2 vector operands -&gt; mask <code>(VN Bool)</code>; no chaining; IEEE float predicates (NaN =&gt; <code>&lt; &lt;= &gt; &gt;= =</code> false, <code>!=</code> true)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>vsel</code></td>
+<td><code>(vsel mask a b)</code> lane-wise select (<code>mask</code> true picks <code>a</code>, else <code>b</code>)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>hsum</code> <code>hmax</code> <code>hmin</code></td>
+<td><code>(hsum v)</code> etc. horizontal reduction in lane order <code>0..N-1</code> to the scalar lane type (deterministic left-to-right, same semantics as scalar <code>+</code>/<code>min</code>/<code>max</code>)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>at</code></td>
+<td><code>(at v literal-index)</code> extract one lane; index must be an integer literal in <code>[0, N-1]</code> (else compile error); masks allowed (returns <code>Bool</code>)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>toF64</code> <code>toF32</code></td>
+<td>lane-wise explicit numeric conversion for scalars or vectors (<code>F32-&gt;F64</code>, <code>F64-&gt;F32</code>, integer-&gt;float)</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Restrictions</strong>: vectors are immutable (no <code>set!</code>); <code>div</code>/<code>mod</code>, <code>toInt</code>, printing a vector, chained vector comparisons and <code>(Arr (V... T))</code> are compile errors (<code>G0001</code>/<code>G0003</code>); combine masks with nested <code>vsel</code> (no vector logical operators); exported library APIs cannot pass/return vectors across the C ABI — export <code>(Arr F64)</code>/<code>(Arr F32)</code> buffers and call <code>vN_load</code>/<code>vN_store</code> inside. Vector loads/stores emit no bounds checks.</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<div class="code-sample"><div class="code" data-lang="lisp"><pre><code>(use io [println])
+(defn dot4 (a (V4 F64)) (b (V4 F64)) -&gt; F64
+  (hsum (* a b)))
+(println (toInt (dot4 (v4 1.0 2.0 3.0 4.0) (v4 5.0 6.0 7.0 8.0))))   ; 70
+(let ((d (v4 1.0 2.0 3.0 4.0)) (m (&lt; d (v4_splat 2.5))))
+  (vsel m (v4_splat 1.0) (v4_splat 0.0)))   ; lanes true for 1.0,2.0 -&gt; [1.0 1.0 0.0 0.0]
+</code></pre></div></div></article><div class="col col-wide doc-links" style="margin:3rem 0 4rem"><a class="btn ghost" href="06-numeric-semantics.html">← Previous</a><a class="btn ghost" href="08-idioms.html">Next →</a></div>
+<footer class="site"><div class="footer-inner"><div class="footer-left"><a href="../../index.html" class="brand"><img src="../../assets/axiom-logo.svg" alt="" width="22" height="22">AXIOM Super Intelligence</a><p>The programming language for agents that write code. Deterministic by design, compiled to native code with LLVM on Windows and Linux, built to compose intelligence block by block.</p><div class="stamp">v2 language specification · LLVM backend for Windows &amp; Linux · © 2027 axiom-si</div></div><div class="footer-right"><span class="h">Repositories</span><a href="https://github.com/axiom-si/axiom-lang" target="_blank" rel="noopener">axiom-lang · compiler and specification</a><a href="https://github.com/axiom-language/axiom-bcl" target="_blank" rel="noopener">axiom-bcl · base class library</a><a href="https://github.com/axiom-language/deepseek" target="_blank" rel="noopener">deepseek · LLM example</a><a href="https://github.com/axiom-si/unet" target="_blank" rel="noopener">unet · segmentation example</a></div><div class="footer-right"><span class="h">Site</span><a href="../../index.html">Home</a><a href="../../language.html">Language</a><a href="../../bcl.html">BCL</a><a href="../../models.html">Models</a><a href="../../compiler.html">Compiler</a><a href="../../docs.html">Docs</a></div></div></footer>
+<script src="../../assets/site.js"></script>
+</body>
+</html>
+<!-- 注：部分内容可能由AI生成 -->

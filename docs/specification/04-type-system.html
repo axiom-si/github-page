@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0f19">
+<meta name="color-scheme" content="dark light">
+<title>4. Type System · AXIOM</title>
+<meta name="description" content="4. Type System">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="4. Type System · AXIOM">
+<meta property="og:description" content="4. Type System">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="site"><div class="header-inner"><a href="../../index.html" class="wordmark"><img src="../../assets/axiom-logo.svg" alt="" width="26" height="26">axiom<span class="dot">-si</span></a><nav class="primary"><a href="../../index.html">Home</a><a href="../../language.html">Language</a><a href="../../bcl.html">BCL</a><a href="../../models.html">Models</a><a href="../../compiler.html">Compiler</a><a href="../../docs.html" class="active">Docs</a><a href="https://github.com/axiom-si" target="_blank" rel="noopener">GitHub ↗</a><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Theme: dark" title="Theme: dark" onclick="toggleTheme()"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button></nav></div></header>
+<div class="detail-header"><div class="col col-wide"><div class="breadcrumb"><a href="../../index.html">axiom-si</a><span class="sep">/</span>specification · Markdown</div></div><div class="col col-wide"><div class="eyebrow">docs/specification · rendered from <code>docs/specification/04-type-system.md</code></div><h1 class="doc-title">4. Type System</h1><div class="doc-links"><a class="btn ghost" href="../../docs.html">← Documentation index</a><a class="btn ghost" href="../../docs/specification/README.html">Specification chapters</a></div></div></div><article class="doc-md">
+<h3>4.1 Built-in Types</h3>
+<div class="tbl-wrap"><table class="spec doc">
+<thead>
+<tr>
+<th>Type</th>
+<th>Semantics</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Unit</code></td>
+<td>Unit type, sole value <code>()</code></td>
+</tr>
+<tr>
+<td><code>Bool</code></td>
+<td><code>true</code> / <code>false</code></td>
+</tr>
+<tr>
+<td><code>Int</code></td>
+<td><strong>Arbitrary-precision integer</strong>, never overflows</td>
+</tr>
+<tr>
+<td><code>I8 I16 I32 I64</code></td>
+<td>Fixed-width two's-complement signed integers; arithmetic <strong>checks for overflow</strong> by default; overflow traps</td>
+</tr>
+<tr>
+<td><code>U8 U16 U32 U64</code></td>
+<td>Fixed-width unsigned integers; same as above</td>
+</tr>
+<tr>
+<td><code>F32 F64</code></td>
+<td>IEEE 754 binary32 / binary64; no implicit conversions</td>
+</tr>
+<tr>
+<td><code>Rat</code></td>
+<td><strong>Exact rational number</strong>, reduced to gcd=1 with denominator &gt; 0</td>
+</tr>
+<tr>
+<td><code>Char</code></td>
+<td>Unicode scalar value</td>
+</tr>
+<tr>
+<td><code>Str</code></td>
+<td>Immutable Unicode string (semantics based on code point sequences)</td>
+</tr>
+<tr>
+<td><code>Bytes</code></td>
+<td>Immutable byte string</td>
+</tr>
+<tr>
+<td><code>Arr T</code></td>
+<td>Fixed-length mutable array (length is a runtime value)</td>
+</tr>
+<tr>
+<td><code>Vec T</code></td>
+<td>Variable-length array</td>
+</tr>
+<tr>
+<td><code>List T</code></td>
+<td>Immutable singly linked list (structural sharing); constructors <code>Nil</code> / <code>(Cons x xs)</code></td>
+</tr>
+<tr>
+<td><code>Set T</code></td>
+<td>Ordered mutable set, iterated in ascending key order</td>
+</tr>
+<tr>
+<td><code>Map K V</code></td>
+<td>Ordered mutable map, iterated in ascending key order</td>
+</tr>
+<tr>
+<td><code>Ref T</code></td>
+<td>Single-element mutable cell; read with <code>(at r)</code>, write with <code>(set! (at r) v)</code></td>
+</tr>
+<tr>
+<td><code>Opt T</code></td>
+<td><code>Some T</code> | <code>None</code></td>
+</tr>
+<tr>
+<td><code>Res T E</code></td>
+<td><code>Ok T</code> | <code>Err E</code></td>
+</tr>
+<tr>
+<td><code>Ordering</code></td>
+<td><code>Lt</code> | <code>Eq</code> | <code>Gt</code>; returned by <code>cmp</code> / <code>total_cmp</code></td>
+</tr>
+<tr>
+<td><code>(Tuple A B ...)</code></td>
+<td>Tuple (length &gt;= 2); immutable positional fields</td>
+</tr>
+<tr>
+<td><code>Point</code> (a <code>record</code> name)</td>
+<td>Nominal record type declared by <code>(record Point () (x F64) (y F64))</code>; immutable named fields, <code>.x</code> accessor</td>
+</tr>
+<tr>
+<td><code>(-&gt; A B R)</code></td>
+<td>Fixed-arity function type, <strong>last one is the return type</strong>; <code>(-&gt; R)</code> denotes a zero-argument function</td>
+</tr>
+<tr>
+<td>Opaque stdlib handles</td>
+<td><code>Dsu</code>, <code>(Heap T)</code>, <code>(Deque T)</code>, <code>(SegTree T)</code>, <code>(Fenwick T)</code>, <code>Graph</code>, <code>Rng</code>; mutable handles created only by the constructors in Section 7; non-comparable with <code>=</code>/<code>cmp</code> (compile error); canonical print is a fixed tag such as <code>#&lt;Heap&gt;</code></td>
+</tr>
+<tr>
+<td>### 4.2 Records (<code>record</code>) and Algebraic Data Types</td>
+<td></td>
+</tr>
+<tr>
+<td>Records are the preferred way to model structured data (the BCL uses them for DOM nodes, DataFrame, tensors, models and results). They are nominal, immutable named-field product types:</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<div class="code-sample"><div class="code" data-lang="lisp"><pre><code>(record Point ()
+  (x F64)
+  (y F64))
+
+(record Line ()
+  (a Point)
+  (b Point)
+  (label Str))
+
+(let ((p (Point 1.0 2.0)))
+  (+ (.x p) (.y p)))
+</code></pre></div></div>
+<ul>
+<li>Syntax: <code>(record Name (typeParams...) (field Type) ...)</code>. The type parameter list is mandatory; the current LLVM backend supports only <code>()</code> (non-empty type parameters are rejected as <code>G0001</code>). Every field must be named, and a record must declare at least one field.</li>
+<li>Construction: <code>(Name expr ...)</code> passes fields positionally in declaration order, or <code>(Name :field expr ...)</code> passes all fields by name in any order (arity, duplicate/unknown/missing fields and field types are checked at compile time; mixing positional and named arguments is <code>P0104</code>).</li>
+<li>Field access: <code>(.field r)</code> returns the field type and is valid only when <code>r</code> has a record type declaring that field. <code>at</code>/<code>get</code> are not defined on records; use <code>.field</code> or pattern destructuring. Records are immutable: <code>set!</code> into a record is a compile error (use <code>Ref T</code>/<code>Vec</code>/<code>Map</code> for mutable state). Writing through a mutable container reached from a <strong>referenced library record field</strong> (e.g. <code>(set! (at (.values t) i) v)</code>) emits <code>W2006</code>; use the library mutation API instead (<code>tensor_f64_set!</code>/<code>tensor_f64_acc!</code>).</li>
+<li>Pattern matching: <code>(match r ((Point x y) ...))</code> destructures fields in declaration order. A record has a single constructor, so a record pattern is refutable only if one of its subpatterns is refutable.</li>
+<li>Identity and derived operations: records are <strong>nominal</strong> (two records with identical fields are distinct types). <code>=</code> and <code>cmp</code> are derived structurally field by field in declaration order; fields containing functions or opaque handles are not comparable (compile error). Canonical printing is <code>(Point 1.0 2.0)</code>.</li>
+<li>Recursive field composition is rejected: a record's field types must not form a direct or indirect cycle (break recursion with <code>Vec</code>/index handles as in DOM node tables).</li>
+<li>Records are values (not generalized polymorphic); <code>(Vec Point)</code>, <code>(Map Str Point)</code>, <code>(Opt Point)</code> and constructor applications are regular values.</li>
+<li>Interop: records with only scalar fields (<code>Int</code>/fixed-int/float/<code>Bool</code>/<code>Char</code>/<code>Ordering</code>) cross the exported C ABI by value as generated <code>AxmRec_&lt;Name&gt;</code> structs; records containing any other field type cross as opaque <code>void*</code>.</li>
+<li>Multi-constructor algebraic data types (<code>data</code>, e.g. expression trees) are lowered in the LLVM backend (structural <code>=</code>/<code>cmp</code> and constructor patterns); generic/recursive record fields remain restricted.</li>
+<li>Tuples with three or more components are a positional trap: literal <code>(at t k)</code> indexing emits <code>W2001</code> — prefer a <code>record</code> with named fields.</li>
+</ul>
+<p><strong>Planned/legacy ADT syntax (described in the spec, not yet lowered):</strong></p>
+<div class="code-sample"><div class="code" data-lang="lisp"><pre><code>; The type variable list is mandatory (it may be empty ())
+(data Option (t)
+  (Some t)
+  None)
+(data Expr ()
+  (Num (val Int))
+  (Add (lhs Expr) (rhs Expr))
+  (Neg Expr))
+</code></pre></div></div>
+<ul>
+<li>Named fields <code>(name type)</code> automatically generate accessor functions <code>.name</code>, e.g. <code>(.val e)</code>, <code>(.lhs e)</code>.</li>
+<li>Fields may also be anonymous (just a type written directly), in which case they can only be accessed positionally via pattern matching.</li>
+<li><strong>All user types automatically derive structural equality <code>=</code> and total order <code>cmp</code></strong> (types containing function types or opaque handles are non-comparable, which is a compile-time error).</li>
+<li>User constructors and fields are ordered: constructors in declaration order, fields in declaration order.</li>
+</ul>
+<h3>4.3 Key Points of the Type Rules</h3>
+<ol>
+<li><strong><code>defn</code> must be fully annotated</strong> (parameters and return type). This is deliberate: the signature is the LLM's "contract," and writing the signature before the implementation significantly reduces the error rate.</li>
+<li><strong><code>fn</code> parameters may be inferred</strong> (monomorphic local inference in the HM style), but may be annotated when needed.</li>
+<li><strong><code>let</code> bindings are inferred</strong>, but may be explicitly annotated.</li>
+<li><strong>Numeric literal overloading</strong>: integer literals ∈ <code>{Int, I64, F64, Rat}</code>, decimal literals ∈ <code>{F64, Rat}</code>; after solving, unconstrained literals are typed according to the default rules. Fixed-width float literals with suffix <code>f32</code>/<code>f64</code> are typed <code>F32</code>/<code>F64</code>. A literal whose value does not fit its fixed-width type is a compile-time error.</li>
+<li><strong>Mixed arithmetic permits only exact promotion</strong>: <code>Int</code> may be promoted to <code>Rat</code> (lossless); <code>Int → F64</code> and <code>Rat → F64</code> are <strong>not allowed</strong>. To convert to floating point, you must use <code>toF64</code> explicitly. Fixed-width types do not participate in mixed arithmetic.</li>
+<li><strong>Value restriction</strong>: only syntactic (non-expansive) values — <code>fn</code>, atomic literals, and immutable constructor applications (<code>Some</code>, <code>Ok</code>, <code>Err</code>, <code>Nil</code>, <code>Cons</code>, user <code>data</code> constructors, <code>tuple</code> of values, <code>list</code> of values) — are generalized. Mutable literals (<code>[...]</code>, <code>{...}</code>, <code>#{...}</code>) and constructor calls (<code>vec</code>, <code>arr</code>, <code>set</code>, <code>ref</code>, <code>heap</code>, <code>deque</code>, ...) are expansive and are <strong>not</strong> generalized; empty mutable containers must be annotated or inferred from subsequent use.</li>
+<li><strong>No shadowing</strong>: value names (prelude, imports, top-level <code>def</code>/<code>defn</code>, local bindings) live in one namespace; see Section 5.4 for the exact binding and collision rules. To replace a value intentionally, use <code>(rebind name expr)</code> inside one <code>let</code> (same type required, <code>T2006</code> otherwise).</li>
+</ol>
+<div class="code-sample"><div class="code" data-lang="lisp"><pre><code>(+ 1 (/ 1 2))  ; Rat, Int is exactly promoted to Rat
+(+ 1.0 1)      ; Compile error: F64 and Int do not match
+(+ 1.0 1.0)    ; F64
+</code></pre></div></div></article><div class="col col-wide doc-links" style="margin:3rem 0 4rem"><a class="btn ghost" href="03-syntax.html">← Previous</a><a class="btn ghost" href="05-core-semantics.html">Next →</a></div>
+<footer class="site"><div class="footer-inner"><div class="footer-left"><a href="../../index.html" class="brand"><img src="../../assets/axiom-logo.svg" alt="" width="22" height="22">AXIOM Super Intelligence</a><p>The programming language for agents that write code. Deterministic by design, compiled to native code with LLVM on Windows and Linux, built to compose intelligence block by block.</p><div class="stamp">v2 language specification · LLVM backend for Windows &amp; Linux · © 2027 axiom-si</div></div><div class="footer-right"><span class="h">Repositories</span><a href="https://github.com/axiom-si/axiom-lang" target="_blank" rel="noopener">axiom-lang · compiler and specification</a><a href="https://github.com/axiom-language/axiom-bcl" target="_blank" rel="noopener">axiom-bcl · base class library</a><a href="https://github.com/axiom-language/deepseek" target="_blank" rel="noopener">deepseek · LLM example</a><a href="https://github.com/axiom-si/unet" target="_blank" rel="noopener">unet · segmentation example</a></div><div class="footer-right"><span class="h">Site</span><a href="../../index.html">Home</a><a href="../../language.html">Language</a><a href="../../bcl.html">BCL</a><a href="../../models.html">Models</a><a href="../../compiler.html">Compiler</a><a href="../../docs.html">Docs</a></div></div></footer>
+<script src="../../assets/site.js"></script>
+</body>
+</html>
+<!-- 注：部分内容可能由AI生成 -->

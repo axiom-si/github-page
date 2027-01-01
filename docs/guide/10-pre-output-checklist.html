@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0f19">
+<meta name="color-scheme" content="dark light">
+<title>10. Pre-Output Self-Check List · AXIOM</title>
+<meta name="description" content="10. Pre-Output Self-Check List">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="10. Pre-Output Self-Check List · AXIOM">
+<meta property="og:description" content="10. Pre-Output Self-Check List">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="site"><div class="header-inner"><a href="../../index.html" class="wordmark"><img src="../../assets/axiom-logo.svg" alt="" width="26" height="26">axiom<span class="dot">-si</span></a><nav class="primary"><a href="../../index.html">Home</a><a href="../../language.html">Language</a><a href="../../bcl.html">BCL</a><a href="../../models.html">Models</a><a href="../../compiler.html">Compiler</a><a href="../../docs.html" class="active">Docs</a><a href="https://github.com/axiom-si" target="_blank" rel="noopener">GitHub ↗</a><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Theme: dark" title="Theme: dark" onclick="toggleTheme()"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button></nav></div></header>
+<div class="detail-header"><div class="col col-wide"><div class="breadcrumb"><a href="../../index.html">axiom-si</a><span class="sep">/</span>guide · Markdown</div></div><div class="col col-wide"><div class="eyebrow">docs/guide · rendered from <code>docs/guide/10-pre-output-checklist.md</code></div><h1 class="doc-title">10. Pre-Output Self-Check List</h1><div class="doc-links"><a class="btn ghost" href="../../docs.html">← Documentation index</a><a class="btn ghost" href="../../docs/guide/README.html">Guide chapters</a></div></div></div><article class="doc-md">
+<p>Check each item; output code only when all pass:
+- [ ] Are all operations prefix calls? No infix expressions anywhere?
+- [ ] Does every <code>defn</code> have <code>-&gt;</code> and full parameter annotations? Is <code>defn</code> without parameters written <code>(defn f -&gt; R ...)</code>?
+- [ ] No <code>break</code>/<code>continue</code>/<code>return</code>/<code>case</code>/exceptions/<code>null</code>?
+- [ ] Are all <code>match</code>/<code>cond</code> exhaustive? Do <code>guard</code> branches have a fallback?
+- [ ] Are numeric types consistent? No mixing <code>Int</code> with <code>F64</code>? Integer division uses <code>div</code>/<code>mod</code>? F64 infinity not used in Int containers?
+- [ ] No shared references among mutable containers? 2-D arrays generated with <code>for_collect</code>?
+- [ ] Are all write operations of the form <code>(set! (at ...) v)</code>, with no assignment to <code>let</code> bindings? Is every <code>Ref</code> read written <code>(at r)</code>?
+- [ ] Are all local/imported/top-level names collision-free (no shadowing)?
+- [ ] Are <code>guard</code> (not <code>when</code>) used for pattern guards? Do all <code>for</code> patterns irrefutable?
+- [ ] Are imports written <code>(use module [names])</code> or <code>(use module *)</code>, including <code>(use io [...])</code> for IO?
+- [ ] Are only standard library functions/signatures listed in Section 7 used? Is every called function imported or in the prelude?
+- [ ] Does <code>recur</code> appear only in a legal tail position with matching arity and types?
+- [ ] Is the top-level order correct: all <code>def</code>/<code>defn</code>/<code>data</code>/<code>use</code> first, with top-level expressions written last?
+- [ ] Is the output a pure function of the input (no unseeded randomness, no order dependence, canonical output form)?
+- [ ] (v2) Is every value with 3+ fields a <code>record</code> with named accessors — no <code>(at m k)</code> on a model or config tuple?
+- [ ] (v2) Is every write to a library tensor done through <code>*_set!</code>/<code>*_acc!</code> — no <code>(set! (at (.values t) …))</code>?
+- [ ] (v2) Is every expected failure a <code>(Res T E)</code> and every violated precondition a coded <code>(trap E2017 …)</code>, with no free-text <code>panic</code>?
+- [ ] (v2) Is any <code>let</code> chain deeper than four levels rewritten with <code>rebind</code> or <code>do</code>; is any <code>defn</code> over 80 lines split?
+- [ ] (v2) Does every numerical <code>defn</code> carry <code>[@invariant]</code>/<code>[@shape]</code> claims, and does <code>axc verify</code> pass with <code>"ok": true</code>?</p></article><div class="col col-wide doc-links" style="margin:3rem 0 4rem"><a class="btn ghost" href="09-common-mistakes.html">← Previous</a><a class="btn ghost" href="11-complete-examples.html">Next →</a></div>
+<footer class="site"><div class="footer-inner"><div class="footer-left"><a href="../../index.html" class="brand"><img src="../../assets/axiom-logo.svg" alt="" width="22" height="22">AXIOM Super Intelligence</a><p>The programming language for agents that write code. Deterministic by design, compiled to native code with LLVM on Windows and Linux, built to compose intelligence block by block.</p><div class="stamp">v2 language specification · LLVM backend for Windows &amp; Linux · © 2027 axiom-si</div></div><div class="footer-right"><span class="h">Repositories</span><a href="https://github.com/axiom-si/axiom-lang" target="_blank" rel="noopener">axiom-lang · compiler and specification</a><a href="https://github.com/axiom-language/axiom-bcl" target="_blank" rel="noopener">axiom-bcl · base class library</a><a href="https://github.com/axiom-language/deepseek" target="_blank" rel="noopener">deepseek · LLM example</a><a href="https://github.com/axiom-si/unet" target="_blank" rel="noopener">unet · segmentation example</a></div><div class="footer-right"><span class="h">Site</span><a href="../../index.html">Home</a><a href="../../language.html">Language</a><a href="../../bcl.html">BCL</a><a href="../../models.html">Models</a><a href="../../compiler.html">Compiler</a><a href="../../docs.html">Docs</a></div></div></footer>
+<script src="../../assets/site.js"></script>
+</body>
+</html>
+<!-- 注：部分内容可能由AI生成 -->

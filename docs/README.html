@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0f19">
+<meta name="color-scheme" content="dark light">
+<title>AXIOM Language Design Specification v2 · AXIOM</title>
+<meta name="description" content="AXIOM Language Design Specification v2">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="AXIOM Language Design Specification v2 · AXIOM">
+<meta property="og:description" content="AXIOM Language Design Specification v2">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site"><div class="header-inner"><a href="../index.html" class="wordmark"><img src="../assets/axiom-logo.svg" alt="" width="26" height="26">axiom<span class="dot">-si</span></a><nav class="primary"><a href="../index.html">Home</a><a href="../language.html">Language</a><a href="../bcl.html">BCL</a><a href="../models.html">Models</a><a href="../compiler.html">Compiler</a><a href="../docs.html" class="active">Docs</a><a href="https://github.com/axiom-si" target="_blank" rel="noopener">GitHub ↗</a><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Theme: dark" title="Theme: dark" onclick="toggleTheme()"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button></nav></div></header>
+<div class="detail-header"><div class="col col-wide"><div class="breadcrumb"><a href="../index.html">axiom-si</a><span class="sep">/</span>docs · Markdown</div></div><div class="col col-wide"><div class="eyebrow">docs · rendered from <code>README.md</code></div><h1 class="doc-title">AXIOM Language Design Specification v2</h1><div class="doc-links"><a class="btn ghost" href="../docs.html">← Documentation index</a></div></div></div><article class="doc-md">
+<p align="center">
+  <img src="axiom-logo.svg" alt="AXIOM logo" width="180" height="180">
+</p>
+
+<blockquote>
+<p>An algorithm-oriented programming language designed for <strong>LLM Agents</strong>. Working name AXIOM, file extension <code>.axm</code>, compiler <code>axc</code>.
+Core thesis: <strong>Strip away everything that exists for "human convenience," and keep only what makes machines less error-prone.</strong></p>
+</blockquote>
+<p><strong>NOTE: PLEASE DO NOT TRY TO WRITE ANY AXIOM CODE BY HUMAN, YOU MUST WRITE ALL AXIOM CODE BY LLM AGENT!!!</strong></p>
+<p>v2 adds <strong>flat sequencing</strong> (<code>do</code>, <code>block</code>/<code>return_from</code>, <code>rebind</code>), <strong>named structure</strong> (record-before-tuple, <code>(Rec :field v ...)</code>), <strong>coded failure</strong> (<code>trap E####</code>, <code>panic</code> deprecated), and <strong>agent self-verification</strong> (<code>[@invariant]</code>/<code>[@shape]</code>/<code>[@pure]</code> checked by <code>axc verify</code> → <code>verify.json</code>). All v1 sources remain valid; the v1 core thesis below is unchanged.</p>
+<p>This specification is split by chapter into modular documents under <a href="specification/README.html"><code>docs/specification/</code></a>.
+See also <a href="README.html"><code>docs/README.md</code></a> for the full documentation index and <a href="guide/README.html"><code>docs/guide/</code></a> for the agent learning guide.</p>
+<h2>Chapters</h2>
+<div class="tbl-wrap"><table class="spec doc">
+<thead>
+<tr>
+<th>Document</th>
+<th>Chapter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="specification/introduction.html">introduction.md</a></td>
+<td>Title and introduction</td>
+</tr>
+<tr>
+<td><a href="specification/00-design-philosophy.html">00-design-philosophy.md</a></td>
+<td>0. Design Philosophy</td>
+</tr>
+<tr>
+<td><a href="specification/01-language-overview.html">01-language-overview.md</a></td>
+<td>1. Language Overview</td>
+</tr>
+<tr>
+<td><a href="specification/02-lexical-structure.html">02-lexical-structure.md</a></td>
+<td>2. Lexical Structure</td>
+</tr>
+<tr>
+<td><a href="specification/03-syntax.html">03-syntax.md</a></td>
+<td>3. Syntax (EBNF)</td>
+</tr>
+<tr>
+<td><a href="specification/04-type-system.html">04-type-system.md</a></td>
+<td>4. Type System</td>
+</tr>
+<tr>
+<td><a href="specification/05-core-semantics.html">05-core-semantics.md</a></td>
+<td>5. Core Semantics</td>
+</tr>
+<tr>
+<td><a href="specification/06-core-forms.html">06-core-forms.md</a></td>
+<td>6. Core Forms Quick Reference</td>
+</tr>
+<tr>
+<td><a href="specification/07-standard-library.html">07-standard-library.md</a></td>
+<td>7. Standard Library</td>
+</tr>
+<tr>
+<td><a href="specification/08-example-programs.html">08-example-programs.md</a></td>
+<td>8. Example Programs</td>
+</tr>
+<tr>
+<td><a href="specification/09-toolchain.html">09-toolchain.md</a></td>
+<td>9. Toolchain (Agent-First)</td>
+</tr>
+<tr>
+<td><a href="specification/10-implementation-roadmap.html">10-implementation-roadmap.md</a></td>
+<td>10. Compiler Implementation Roadmap</td>
+</tr>
+<tr>
+<td><a href="specification/11-omitted-features.html">11-omitted-features.md</a></td>
+<td>11. Intentionally Omitted Features (and Why)</td>
+</tr>
+<tr>
+<td><a href="specification/12-open-questions.html">12-open-questions.md</a></td>
+<td>12. Open Questions</td>
+</tr>
+<tr>
+<td><a href="specification/summary.html">summary.md</a></td>
+<td>Summary: The Four Things This Language Gives Agents</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Related project files</h2>
+<ul>
+<li><a href="README.html"><code>docs/README.md</code></a> — complete documentation index</li>
+<li><a href="SKILL.html"><code>SKILL.md</code></a> — skill metadata and guide index</li>
+<li><a href="https://github.com/axiom-si/axiom-lang/blob/main/bcl/skill/command-line.md"><code>bcl/skill/command-line.md</code></a> — scibasic CLI v2 framework skill (<code>[@cli]</code>, <code>[@export_api]</code>, <code>[@argument]</code>, <code>axc cli</code>, hooks, help, C/C++ usage)</li>
+<li><a href="https://github.com/axiom-si/axiom-lang/blob/main/bcl/skill/debug-audit.md"><code>bcl/skill/debug-audit.md</code></a> — DebugAudit testing skill (<code>[@test]</code>, <code>axc audit</code>)</li>
+<li><a href="https://github.com/axiom-si/axiom-lang/blob/main/bcl"><code>bcl/</code></a> — AXIOM-only BCL static library projects (CSV, DataFrame, Stats, Tensor, Cuda, KMeans, FuzzyCmeans, Dbscan, Hclust, Tsne, Umap, NetCdf, Pca, Nmf, Linreg, Ridge, Lasso, Logistic, Svm, RandomForest, Xgboost, Shap, Image, MLP, CNN, GNN, SNN, LNN, Transformer, BERT, T5, NLP, Json, DebugAudit, Xml, Html, Yaml, CommandLine, Svg, Graphics, Rk45, Cvode)</li>
+<li><a href="https://github.com/axiom-si/axiom-lang/blob/main/scripts/publish-bcl.ps1"><code>scripts/publish-bcl.ps1</code></a> — rebuild BCL static libraries and publish C/C++ headers to <code>dist/include</code> and <code>.lib</code> archives to <code>dist/lib</code></li>
+<li><a href="https://github.com/axiom-si/axiom-lang/blob/main/demo"><code>demo/</code></a> — PCA, MLP and SIMD demo projects</li>
+<li><a href="https://github.com/axiom-si/axiom-lang/blob/main/src/AxiomLogo"><code>src/AxiomLogo/</code></a> — AXIOM project that draws the project icon and writes <a href="axiom-logo.svg"><code>docs/axiom-logo.svg</code></a></li>
+<li><a href="https://github.com/axiom-si/axiom-lang/blob/main/unet"><code>unet/</code></a> — AXIOM U-Net segmentation project (<code>unet/src/Unet.axproj</code>, trained/tested on <code>unet/data</code> derived 32x32 dataset)</li>
+<li><a href="https://github.com/axiom-si/axiom-lang/blob/main/deepseek"><code>deepseek/</code></a> — AXIOM DeepSeek-style LLM project (MoE, KV cache, from-scratch training, function calling and agent loop)</li>
+<li><a href="https://github.com/axiom-si/axiom-lang/blob/main/test"><code>test/</code></a> — test fixtures and <code>run-tests.ps1</code></li>
+</ul></article><div class="col col-wide doc-links" style="margin:3rem 0 4rem"></div>
+<footer class="site"><div class="footer-inner"><div class="footer-left"><a href="../index.html" class="brand"><img src="../assets/axiom-logo.svg" alt="" width="22" height="22">AXIOM Super Intelligence</a><p>The programming language for agents that write code. Deterministic by design, compiled to native code with LLVM on Windows and Linux, built to compose intelligence block by block.</p><div class="stamp">v2 language specification · LLVM backend for Windows &amp; Linux · © 2027 axiom-si</div></div><div class="footer-right"><span class="h">Repositories</span><a href="https://github.com/axiom-si/axiom-lang" target="_blank" rel="noopener">axiom-lang · compiler and specification</a><a href="https://github.com/axiom-language/axiom-bcl" target="_blank" rel="noopener">axiom-bcl · base class library</a><a href="https://github.com/axiom-language/deepseek" target="_blank" rel="noopener">deepseek · LLM example</a><a href="https://github.com/axiom-si/unet" target="_blank" rel="noopener">unet · segmentation example</a></div><div class="footer-right"><span class="h">Site</span><a href="../index.html">Home</a><a href="../language.html">Language</a><a href="../bcl.html">BCL</a><a href="../models.html">Models</a><a href="../compiler.html">Compiler</a><a href="../docs.html">Docs</a></div></div></footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>
+<!-- 注：部分内容可能由AI生成 -->

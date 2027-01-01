@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0f19">
+<meta name="color-scheme" content="dark light">
+<title>5. Syntax Templates (copy as-is) · AXIOM</title>
+<meta name="description" content="5. Syntax Templates (copy as-is)">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="5. Syntax Templates (copy as-is) · AXIOM">
+<meta property="og:description" content="5. Syntax Templates (copy as-is)">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="site"><div class="header-inner"><a href="../../index.html" class="wordmark"><img src="../../assets/axiom-logo.svg" alt="" width="26" height="26">axiom<span class="dot">-si</span></a><nav class="primary"><a href="../../index.html">Home</a><a href="../../language.html">Language</a><a href="../../bcl.html">BCL</a><a href="../../models.html">Models</a><a href="../../compiler.html">Compiler</a><a href="../../docs.html" class="active">Docs</a><a href="https://github.com/axiom-si" target="_blank" rel="noopener">GitHub ↗</a><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Theme: dark" title="Theme: dark" onclick="toggleTheme()"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button></nav></div></header>
+<div class="detail-header"><div class="col col-wide"><div class="breadcrumb"><a href="../../index.html">axiom-si</a><span class="sep">/</span>guide · Markdown</div></div><div class="col col-wide"><div class="eyebrow">docs/guide · rendered from <code>docs/guide/05-syntax-templates.md</code></div><h1 class="doc-title">5. Syntax Templates (copy as-is)</h1><div class="doc-links"><a class="btn ghost" href="../../docs.html">← Documentation index</a><a class="btn ghost" href="../../docs/guide/README.html">Guide chapters</a></div></div></div><article class="doc-md">
+<h3>5.1 Definitions</h3>
+<div class="code-sample"><div class="code" data-lang="lisp"><pre><code>; Function: parameters must be annotated, -&gt; is mandatory; zero parameters allowed
+(defn name (p1 T1) (p2 T2) -&gt; R body...)
+(use io [println])
+(defn main -&gt; Unit (println &quot;hi&quot;))
+; Top-level constant (immutable)
+(def limit Int 1000000)
+; Named record (preferred structured data type; type parameter list must be ())
+(record Point ()
+  (x F64)
+  (y F64))
+(record Line ()
+  (a Point)
+  (b Point)
+  (label Str))
+; Construction is positional in field order, or by name (order-free, all fields required); field access is (.field r)
+(let ((p (Point :y 2.0 :x 1.0)))
+  (+ (.x p) (.y p)))
+; Algebraic data type: the type variable list is mandatory (write () for no parameters)
+; NOTE: multi-constructor data is specified but not yet lowered by the LLVM backend; use record.
+(data Expr ()
+  (Num (val Int))
+  (Add (lhs Expr) (rhs Expr))
+  (Neg Expr))
+; Generic ADT
+(data Option (t)
+  (Some t)
+  None)
+; Imports: canonical square-bracket form only; (use module *) imports everything
+(use coll [vec push! len tuple])
+(use algo *)
+; Qualified reference is available once the module is used
+(use str [join])
+(str::join &quot;,&quot; [&quot;a&quot; &quot;b&quot;])
+</code></pre></div></div>
+<p><strong>Naming convention</strong>: values/functions in lowercase (<code>solve</code>, <code>push!</code>), types/constructors in uppercase (<code>Expr</code>, <code>Some</code>).
+<strong>Import rules</strong>: prelude is automatic; everything else requires <code>use</code>. Importing the same name from two different modules, or colliding with a prelude/top-level name, is a compile error. The old flat <code>(use m a b)</code> form is not accepted.</p>
+<h3>5.2 Expressions</h3>
+<div class="code-sample"><div class="code" data-lang="lisp"><pre><code>(if c a b)                                ; ternary; both branches must have the same type and both are required
+(when c e1 e2)                            ; conditional execution, returns Unit
+(cond (c1 e1) (c2 e2) (else e))           ; else is mandatory
+(and e...) (or e...)                      ; short-circuit, returns Bool; (and)=true, (or)=false
+(not e)                                   ; ordinary function
+(do e1 e2 eLast)                      ; sequential; all but last must be Unit; returns last
+(block label body...)                 ; scoped early-exit target with result value
+(return_from label e)                 ; early exit from enclosing block (no crossing loop/fn)
+(trap E2017 &quot;message&quot; detail...)      ; coded failure; E1008 if code not registered
+</code></pre></div></div>
+<h3>5.3 Bindings and Function Literals</h3>
+<div class="code-sample"><div class="code" data-lang="lisp"><pre><code>; let is a【sequential】binding, and immutable; initializers see only earlier bindings
+(let ((x 1) (y (* x 2)) (z Int 3) (rebind x (+ x 10)))
+  (+ x y z))
+; Anonymous functions: parameters may be inferred, or annotated
+(fn (x) (* x x))
+(fn ((x Int) (y Int)) -&gt; Int (+ x y))
+</code></pre></div></div>
+<p><strong>Binding / shadowing rules</strong> (violations are compile errors):
+- All names bound in overlapping scopes must be distinct: no duplicate binders in one <code>let</code>/<code>loop</code> list, no duplicate parameters, no duplicate binders in one pattern, and no shadowing of an enclosing local binding.
+- Local bindings may not shadow top-level <code>def</code>/<code>defn</code>, imported names, or prelude names. Different <code>match</code> clauses / different functions / different <code>for</code> iterations may reuse names.
+- <code>(rebind name expr)</code> replaces an earlier binding <strong>within the same <code>let</code></strong>, with the same type (<code>T2006</code> otherwise); it is the only explicit way to reuse a name.
+- <code>_</code> binds nothing and may repeat.
+- Top-level <code>def</code>/<code>defn</code> names must be unique and must not collide with prelude or imported names. A top-level name equal to a non-imported module function is allowed (reach it as <code>module::name</code>).
+- <code>loop</code> initial bindings are evaluated sequentially in the enclosing scope; <code>recur</code> arguments are evaluated in the current scope and rebind all loop variables simultaneously.</p>
+<h3>5.4 Loops</h3>
+<div class="code-sample"><div class="code" data-lang="lisp"><pre><code>; Iteration, returns Unit; the binder is an【irrefutable】pattern and may destructure
+(for (i (range 0 n)) (println i))
+(for ((k v) m) (println k v))             ; ordered Map iteration (ascending key)
+(for ((v w) (at adj u)) ...)              ; tuple destructuring
+; Iterate and collect into a Vec
+(for_collect (x xs) (* x x))
+(for_collect (_ (range 0 n)) (vec m 0))   ; the key idiom for producing n independent objects!
+; while: condition evaluated before each iteration; loop state must be a Ref, read with (at r)
+(let ((a (vec n 0)) (i (ref 0)))          ; requires (use coll [vec])
+  (while (&lt; (at i) n)
+    (set! (at a (at i)) 0)
+    (set! (at i) (+ (at i) 1))))
+; loop/recur: guarantees tail-call optimization, no stack overflow
+(loop ((i 0) (acc 0))
+  (if (= i n) acc (recur (+ i 1) (+ acc i))))
+</code></pre></div></div>
+<p><strong><code>recur</code> tail-position rule</strong>: inside <code>loop</code>, the last expression of the body is tail position. If an expression is in tail position, so are: both branches of <code>if</code>; the result expression of each <code>cond</code> clause; the last expression of each <code>match</code> clause; the last expression of a <code>let</code> body. <strong>Nothing else is a tail position</strong>: no initializers, <code>fn</code> bodies, <code>for</code>/<code>for_collect</code>/<code>while</code>/<code>when</code> bodies, <code>and</code>/<code>or</code> operands, or call arguments. <code>recur</code> is legal only in a tail position of its directly enclosing <code>loop</code>, and its argument count and types must match the loop bindings in order.
+<strong>Iteration domains</strong>: <code>for</code>/<code>for_collect</code> accept <code>Vec</code>/<code>Arr</code> (index order), <code>List</code> (head to tail), <code>Set</code> (ascending <code>cmp</code>), and <code>Map</code> (elements are <code>(k v)</code> tuples in ascending key order). <code>Str</code>/<code>Bytes</code> are not iterated directly (use <code>chars</code>/<code>bytes</code>).</p>
+<h3>5.5 Pattern Matching</h3>
+<div class="code-sample"><div class="code" data-lang="lisp"><pre><code>(match x
+  ((Some n) n)                              ; constructor pattern
+  ((guard (Some n) (&gt; n 0)) n)              ; guarded pattern (`guard`, not `when`); does NOT count toward coverage
+  ((Add a b) (+ (eval a) (eval b)))         ; nested constructor
+  ((Point x y) (+ x y))                     ; record pattern (declaration order fields)
+  ((a b) a)                                 ; tuple pattern: first element not uppercase
+  (0 &quot;zero&quot;)                                ; literal pattern (refutable)
+  (_ &quot;other&quot;))                              ; wildcard
+; as binding
+(match xs
+  ((as l (Cons _ _)) (len l))
+  (Nil 0))
+</code></pre></div></div>
+<p><strong>Coverage rule</strong>: the snippet above is a syntax showcase (patterns from different scrutinee types); in real code every clause must match the same scrutinee type and the <code>match</code> must be exhaustive. Constructor patterns cover a data type by covering every constructor (recursively in arguments); tuple patterns cover component-wise; <code>(as x p)</code> covers exactly what <code>p</code> covers; <code>_</code> and variable patterns cover everything; <code>true</code>/<code>false</code> together cover <code>Bool</code>; <code>()</code> covers <code>Unit</code>; other literal patterns (<code>Int</code>, <code>Str</code>, <code>Char</code>, <code>F64</code>, fixed-width) are refutable and never contribute coverage, so a fallback is required. <code>guard</code> clauses <strong>never count toward coverage</strong> and a fallback is required.</p>
+<h3>5.6 Mutable Places</h3>
+<div class="code-sample"><div class="code" data-lang="lisp"><pre><code>; The only write operation: set! + (at ...); returns Unit
+(set! (at v i) 42)     ; Vec / Arr
+(set! (at m k) 42)     ; Map: missing key INSERTS; existing key updates
+(set! (at r) 42)       ; Ref
+(set! (at dp i j) 5)   ; chained indexing: (at dp i j) ≡ (at (at dp i) j)
+; Reading a Ref is (at r), not r itself
+(let ((r (ref 0))) (set! (at r) 5) (at r))   ; -&gt; 5
+</code></pre></div></div>
+<p><code>let</code> bindings are <strong>immutable</strong>; <code>(set! x 5)</code> is a compile error. <code>Str</code>, <code>Bytes</code>, <code>List</code>, <code>Tuple</code>, and <code>record</code> values are immutable: writing them is a compile error. Writes into a mutable buffer reached through a referenced library record field (e.g. <code>(set! (at (.values t) i) v)</code>) emit <code>W2006</code>; use <code>tensor_f64_set!</code>/<code>tensor_f64_acc!</code> instead. <code>Vec</code>/<code>Arr</code> out-of-bounds traps; <code>Map</code> missing key inserts. When you need mutable local state, use <code>(ref v)</code>. <code>(vec n x)</code> / <code>(arr n x)</code> repeat references to the same <code>x</code>; build independent rows with <code>for_collect</code> or <code>mat</code>.</p>
+<h3>5.7 Canonical Output</h3>
+<p><code>str</code>, <code>print</code>, <code>println</code>, <code>eprint</code>, <code>eprintln</code>, <code>fmt</code>'s <code>{}</code> placeholders, and <code>trap</code> detail arguments all use one canonical form:
+| Type | Output |
+|---|---|
+| <code>Unit</code> / <code>Bool</code> | <code>()</code> / <code>true</code> / <code>false</code> |
+| <code>Int</code>, fixed-width | Decimal (leading <code>-</code> if negative) |
+| <code>Rat</code> | <code>p/q</code> reduced, q&gt;0; just <code>p</code> when q=1 |
+| <code>F64</code> | Shortest round-trip decimal; finite integral values include <code>.0</code>; <code>nan</code>, <code>inf</code>, <code>-inf</code>, <code>-0.0</code> |
+| <code>Char</code> / <code>Str</code> | Character as UTF-8 / raw string without quotes or escaping |
+| <code>Tuple</code> | <code>(e1 e2 ...)</code> |
+| <code>Vec</code> / <code>Arr</code> | <code>[e1 e2 ...]</code> |
+| <code>List</code> | <code>(list e1 e2 ...)</code> |
+| <code>Map</code> | <code>{k1 v1 ...}</code> keys ascending by <code>cmp</code> |
+| <code>Set</code> | <code>#{e1 ...}</code> ascending by <code>cmp</code> |
+| <code>Opt</code> / <code>Res</code> | <code>(Some x)</code> / <code>None</code>; <code>(Ok x)</code> / <code>(Err e)</code> |
+| <code>Ordering</code> / user <code>data</code> | <code>Lt</code> / <code>Eq</code> / <code>Gt</code>; <code>(Ctor f1 f2 ...)</code> fields in declaration order |
+| <code>record</code> | <code>(RecordName f1 f2 ...)</code> fields in declaration order |
+| opaque handle | <code>#&lt;Dsu&gt;</code>, <code>#&lt;Heap&gt;</code>, <code>#&lt;Deque&gt;</code>, <code>#&lt;SegTree&gt;</code>, <code>#&lt;Fenwick&gt;</code>, <code>#&lt;Graph&gt;</code>, <code>#&lt;Rng&gt;</code> |
+Function values are not printable (<code>str</code>/<code>print</code> on a function is a compile error).</p>
+<h3>5.8 Custom Annotations (<code>[@name ...]</code>)</h3>
+<p>Custom annotations are <strong>not comments</strong>: they are structured symbol metadata, stored in the AST, exported by <code>axc --annotations</code>, and optionally acted upon by the compiler. Stack multiple annotations immediately before the target symbol; inside parameter/binding/field lists they may also appear before the name.</p>
+<div class="code-sample"><div class="code" data-lang="lisp"><pre><code>[@test &quot;addition identity&quot;]
+[@tag &quot;algebra&quot; &quot;fast&quot;]
+(defn add_id_test -&gt; Bool (= (+ 1 2) 3) true)
+
+[@conditional &quot;DEBUG&quot;]
+(defn debug_check (flag Bool) -&gt; Unit (when (not flag) (trap E2017 &quot;failed&quot;)))
+
+; Caller-info annotations on trailing parameters (Compiler fills omitted arguments at each call site)
+(defn audit_test
+  (flag Bool) ([@caller_arg &quot;flag&quot;] expr Str) ([@caller_file] sourceFile Str)
+  ([@caller_line] line Int) ([@caller_member] member Str) -&gt; Bool
+  flag)
+(audit_test (= 1 1))  ; expr=&quot;(= 1 1)&quot;, sourceFile=..., line=..., member=&quot;&lt;top-level&gt;&quot;
+</code></pre></div></div>
+<div class="tbl-wrap"><table class="spec doc">
+<thead>
+<tr>
+<th>Annotation</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>[@conditional "SYM"]</code></td>
+<td><code>defn</code> must return <code>Unit</code>; when <code>SYM</code> is not defined via <code>axc --define SYM</code>, all direct calls (and their argument evaluation) are removed. Default compilation defines no symbols (Release semantics).</td>
+</tr>
+<tr>
+<td><code>[@caller_arg "p"]</code></td>
+<td>Injects the source text of the argument for parameter <code>p</code> into a trailing <code>Str</code> parameter; fallback <code>"&lt;unknown&gt;"</code>.</td>
+</tr>
+<tr>
+<td><code>[@caller_file]</code></td>
+<td>Injects call-site file path into a trailing <code>Str</code> parameter; fallback <code>"&lt;unknown&gt;"</code>.</td>
+</tr>
+<tr>
+<td><code>[@caller_line]</code></td>
+<td>Injects call-site 1-based line into a trailing <code>Int</code> parameter; fallback <code>-1</code>.</td>
+</tr>
+<tr>
+<td><code>[@caller_member]</code></td>
+<td>Injects enclosing <code>defn</code> name into a trailing <code>Str</code> parameter; fallback <code>"&lt;unknown&gt;"</code>.</td>
+</tr>
+<tr>
+<td><code>[@invariant "expr"]</code></td>
+<td><code>Bool</code> claim over parameters (or <code>result</code> at defn level); <code>axc verify</code> instruments <code>(when (not expr) (trap E2014 ...))</code>.</td>
+</tr>
+<tr>
+<td><code>[@shape "x [n d]" ...]</code></td>
+<td>Shape contract on tensor parameters; verified at runtime (<code>E2013</code> on mismatch).</td>
+</tr>
+<tr>
+<td><code>[@pure]</code></td>
+<td>Asserts the function is free of effects (<code>set!</code>, <code>!</code> calls, IO, trap); checked by <code>axc verify</code>.</td>
+</tr>
+<tr>
+<td><code>[@gradcheck "loss" tol]</code> / <code>[@property "expr"]</code></td>
+<td>Verified claim annotations (syntax/target checked; harnesses pending).</td>
+</tr>
+</tbody>
+</table></div>
+<p>Run <code>axc verify &lt;file.axm|file.axproj&gt; [--report verify.json]</code> to validate verification annotations, instrument <code>[@invariant]</code>/<code>[@shape]</code> checks, check <code>[@pure]</code>, run <code>[@test]</code> suites and emit a SHA-256-bound verdict.</p>
+<p>Caller-info annotations must be on trailing parameters and match the parameter types; violations are <code>P0110</code>. An annotation with no target symbol or in expression position is <code>P0109</code>. See <code>bcl/skill/debug-audit.md</code> for the DebugAudit annotation conventions (<code>[@test]</code>, <code>[@audit_setup]</code>, etc.).</p></article><div class="col col-wide doc-links" style="margin:3rem 0 4rem"><a class="btn ghost" href="04-type-system.html">← Previous</a><a class="btn ghost" href="06-numeric-semantics.html">Next →</a></div>
+<footer class="site"><div class="footer-inner"><div class="footer-left"><a href="../../index.html" class="brand"><img src="../../assets/axiom-logo.svg" alt="" width="22" height="22">AXIOM Super Intelligence</a><p>The programming language for agents that write code. Deterministic by design, compiled to native code with LLVM on Windows and Linux, built to compose intelligence block by block.</p><div class="stamp">v2 language specification · LLVM backend for Windows &amp; Linux · © 2027 axiom-si</div></div><div class="footer-right"><span class="h">Repositories</span><a href="https://github.com/axiom-si/axiom-lang" target="_blank" rel="noopener">axiom-lang · compiler and specification</a><a href="https://github.com/axiom-language/axiom-bcl" target="_blank" rel="noopener">axiom-bcl · base class library</a><a href="https://github.com/axiom-language/deepseek" target="_blank" rel="noopener">deepseek · LLM example</a><a href="https://github.com/axiom-si/unet" target="_blank" rel="noopener">unet · segmentation example</a></div><div class="footer-right"><span class="h">Site</span><a href="../../index.html">Home</a><a href="../../language.html">Language</a><a href="../../bcl.html">BCL</a><a href="../../models.html">Models</a><a href="../../compiler.html">Compiler</a><a href="../../docs.html">Docs</a></div></div></footer>
+<script src="../../assets/site.js"></script>
+</body>
+</html>
+<!-- 注：部分内容可能由AI生成 -->

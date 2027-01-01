@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0f19">
+<meta name="color-scheme" content="dark light">
+<title>5. Core Semantics · AXIOM</title>
+<meta name="description" content="5. Core Semantics">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="5. Core Semantics · AXIOM">
+<meta property="og:description" content="5. Core Semantics">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="site"><div class="header-inner"><a href="../../index.html" class="wordmark"><img src="../../assets/axiom-logo.svg" alt="" width="26" height="26">axiom<span class="dot">-si</span></a><nav class="primary"><a href="../../index.html">Home</a><a href="../../language.html">Language</a><a href="../../bcl.html">BCL</a><a href="../../models.html">Models</a><a href="../../compiler.html">Compiler</a><a href="../../docs.html" class="active">Docs</a><a href="https://github.com/axiom-si" target="_blank" rel="noopener">GitHub ↗</a><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Theme: dark" title="Theme: dark" onclick="toggleTheme()"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button></nav></div></header>
+<div class="detail-header"><div class="col col-wide"><div class="breadcrumb"><a href="../../index.html">axiom-si</a><span class="sep">/</span>specification · Markdown</div></div><div class="col col-wide"><div class="eyebrow">docs/specification · rendered from <code>docs/specification/05-core-semantics.md</code></div><h1 class="doc-title">5. Core Semantics</h1><div class="doc-links"><a class="btn ghost" href="../../docs.html">← Documentation index</a><a class="btn ghost" href="../../docs/specification/README.html">Specification chapters</a></div></div></div><article class="doc-md">
+<h3>5.1 Evaluation</h3>
+<ul>
+<li><strong>Strict evaluation</strong>, <strong>left to right</strong>, operands before arguments; the order is completely determined (no C-style freedom in evaluation order).</li>
+<li>All expressions are expressions; <code>if</code>/<code>match</code>/<code>cond</code>/<code>do</code>/<code>block</code> all return values. <code>when</code>/<code>for</code>/<code>while</code> return <code>Unit</code>. <code>and</code>/<code>or</code> are short-circuit left-to-right; <code>(and)</code> is <code>true</code>, <code>(or)</code> is <code>false</code>.</li>
+<li><strong><code>do</code></strong>: <code>(do e1 ... eLast)</code> evaluates left to right; every expression before the last must have type <code>Unit</code> (<code>G0003</code> otherwise); returns the last expression value.</li>
+<li><strong><code>block</code>/<code>return_from</code></strong>: <code>(block label body...)</code> introduces a lexically scoped early-exit target with a result value; <code>(return_from label e)</code> must appear textually inside that block with the same result type and may not cross a <code>loop</code> or function boundary (<code>G0001</code>). There is no catch, dynamic extent or stack unwinding; the compiler always knows the target.</li>
+<li>No exceptions, no stack unwinding. Errors take only two forms: <strong>trap</strong> (deterministic termination) and <code>Res</code>/<code>Opt</code> (handleable values).</li>
+<li><strong>Tail positions for <code>recur</code></strong>: within the body of a <code>loop</code>, the last expression of the body is in tail position. If an expression is in tail position, the following subexpressions are also in tail position: both branches of <code>if</code>; the result expression of each <code>cond</code> clause (including <code>else</code>); the last expression of each <code>match</code> clause; the last expression of a <code>let</code> body. No other positions are tail positions (notably: binding initializers, <code>fn</code> bodies, <code>for</code>/<code>for_collect</code>/<code>while</code>/<code>when</code> bodies, <code>and</code>/<code>or</code> operands, and call arguments are not). <code>recur</code> is legal only in a tail position of its directly enclosing <code>loop</code>; it must have exactly as many arguments as the <code>loop</code> has bindings; arguments are evaluated left-to-right before rebinding.</li>
+<li><code>recur</code> is a primitive form, not a first-class function.</li>
+<li><strong><code>for</code>/<code>for_collect</code> iteration domains</strong>: <code>Vec</code>/<code>Arr</code> (index order), <code>List</code> (head to tail), <code>Set</code> (ascending <code>cmp</code>), and <code>Map</code> (each element is the tuple <code>(k v)</code> in ascending key order). <code>Str</code> and <code>Bytes</code> are not iterated directly (use <code>chars</code>/<code>bytes</code>). Iteration is left-to-right and deterministic.</li>
+</ul>
+<h3>5.2 Trap (Well-Defined Termination)</h3>
+<p>The following situations trigger a trap; the program prints a structured error to stderr and exits with code 1:
+| Situation | Notes |
+|---|---|
+| <code>div</code>/<code>mod</code> with zero divisor (or overflow on fixed-width) | <code>minInt div -1</code> also traps for fixed-width |
+| <code>/</code> with zero divisor for <code>Int</code>/<code>Rat</code> | <code>F64</code> division follows IEEE 754 instead |
+| <code>at</code> out of bounds / <code>Map</code> key missing | Use <code>get</code> for an <code>Opt</code> version |
+| Fixed-width integer overflow (<code>+ - * neg abs</code> and <code>div</code>/<code>mod</code>) | The <code>wrap+</code> family provides wrapping semantics |
+| Stack overflow (ordinary recursion) | Default depth is configurable; <code>loop</code>/<code>recur</code> uses no stack |
+| <code>assert!</code> failure / <code>assert=</code> failure / <code>assert_close!</code> failure / explicit <code>(trap CODE ...)</code> | <code>panic</code> is deprecated (<code>W2005</code>), replaced by coded <code>trap</code> |
+| Coded <code>trap</code> | stderr format is <code>trap &lt;CODE&gt;: &lt;message&gt;</code> with exit code 1; <code>CODE</code> must be registered (<code>E1008</code> otherwise), e.g. <code>E1003</code>..<code>E1007</code>, <code>E2013</code> shape mismatch, <code>E2014</code> invariant violated, <code>E2015</code> property failed, <code>E2016</code> gradcheck failed, <code>E2017</code> precondition violated, <code>E2018</code> not found, <code>E2019</code> parse failure |
+| Invalid arguments to standard library functions | Per-function boundary rules in Section 7 (e.g. negative <code>n</code>, out-of-range indices, empty <code>heap_pop!</code>, <code>chr</code> on a surrogate, <code>pow</code> with negative exponent, <code>toInt</code> on NaN/infinity) |
+| <code>fmt</code> placeholder/argument count mismatch | |
+| <code>--safe</code> rejects any expression that may trap | See 9.2 |
+<strong>The duality of <code>at</code> and <code>get</code></strong>: <code>at</code> is the "partial but well-defined" accessor, and <code>get</code> is its totalization (returning <code>Opt</code>).</p>
+<div class="code-sample"><div class="code" data-lang="lisp"><pre><code>(at v i)  ; traps on out-of-bounds
+(get v i) ; returns Opt T
+(at m k)  ; traps on missing key
+(get m k) ; returns Opt V
+</code></pre></div></div>
+<p>Trap conditions not listed here or in Section 7 do not occur: for example <code>F64</code> operations produce IEEE results (NaN/infinity) instead of trapping.</p>
+<h3>5.3 Numeric Semantics (Mathematical Accuracy)</h3>
+<div class="tbl-wrap"><table class="spec doc">
+<thead>
+<tr>
+<th>Operation</th>
+<th>Precise definition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>div</code> / <code>mod</code></td>
+<td><strong>Euclidean division</strong>: <code>a = b * div(a,b) + mod(a,b)</code>, with <code>0 &lt;= mod(a,b) &lt; |b|</code>. When <code>b &gt; 0</code>, <code>div</code> rounds toward negative infinity; when <code>b &lt; 0</code>, <code>div</code> rounds toward positive infinity. <code>b = 0</code> traps. Defined for <code>Int</code> and fixed-width integers of the same type.</td>
+</tr>
+<tr>
+<td><code>/</code></td>
+<td><strong>Exact division</strong>: <code>Int / Int → Rat</code> (and mixed <code>Int</code>/<code>Rat</code> promotes to <code>Rat</code>); <code>Rat / Rat → Rat</code>; <code>F64 / F64 → F64</code>. There is no integer-division semantics for <code>/</code> on <code>Int</code>; you must write <code>div</code>. Fixed-width integers do not support <code>/</code> (compile error). Division by zero traps for <code>Int</code>/<code>Rat</code>; for <code>F64</code> IEEE 754 applies.</td>
+</tr>
+<tr>
+<td><code>pow</code></td>
+<td><code>(pow base exp)</code>, <code>exp : Int</code> must be non-negative; negative exponent traps. Defined for <code>Int</code>, <code>Rat</code>, <code>F64</code> (fixed-width not supported, compile error). <code>(pow 0 0) = 1</code>.</td>
+</tr>
+<tr>
+<td><code>F64</code></td>
+<td>Strict IEEE 754 binary64; <code>=</code> is always false for NaN; <code>-0.0 = 0.0</code> is true; <code>&lt; &lt;= &gt; &gt;=</code> use IEEE comparison semantics (any NaN operand makes them false); <code>nan?</code> tests NaN; <code>total_cmp</code> provides a total order (<code>-0 &lt; +0</code>, NaN has a fixed position) usable for sorting.</td>
+</tr>
+<tr>
+<td><code>Rat</code></td>
+<td>Always reduced to lowest terms with positive denominator; printed as <code>p/q</code>, and as <code>p</code> when <code>q = 1</code>. <code>Rat</code> arithmetic is exact; division by zero traps.</td>
+</tr>
+<tr>
+<td>Fixed-width</td>
+<td><code>I8 I16 I32 I64 U8 U16 U32 U64</code>: <code>+ - * neg abs div mod</code> trap on overflow; <code>wrap+ wrap- wrap*</code> wrap modulo 2^width; <code>div</code>/<code>mod</code> use Euclidean semantics; shifts or other bitwise operations are not part of v1.</td>
+</tr>
+<tr>
+<td><code>sort</code></td>
+<td><strong>Stable sort</strong> by total order <code>cmp</code>.</td>
+</tr>
+<tr>
+<td><code>sort_by</code></td>
+<td>Comparator must be a strict weak order; stability holds when the comparator is a valid strict weak order. Violating the contract is a precondition violation (not a legal program; implementations are not required to detect it). <code>sort_by_key</code> has no such precondition because keys use <code>cmp</code>.</td>
+</tr>
+<tr>
+<td><strong>Conversions and rounding (explicit, deterministic)</strong>:</td>
+<td></td>
+</tr>
+<tr>
+<td>Function</td>
+<td>Signature</td>
+</tr>
+<tr>
+<td>---</td>
+<td>---</td>
+</tr>
+<tr>
+<td><code>toF64</code></td>
+<td><code>(-&gt; T F64)</code> for <code>T ∈ {Int, Rat, F64}</code></td>
+</tr>
+<tr>
+<td><code>toRat</code></td>
+<td><code>(-&gt; T Rat)</code> for <code>T ∈ {Int, Rat, F64}</code></td>
+</tr>
+<tr>
+<td><code>toInt</code></td>
+<td><code>(-&gt; T Int)</code> for <code>T ∈ {Int, 定宽整数, Rat, F64}</code></td>
+</tr>
+<tr>
+<td><code>floor</code> <code>ceil</code> <code>trunc</code></td>
+<td><code>F64 -&gt; F64</code>; <code>Rat -&gt; Int</code>; <code>Int -&gt; Int</code></td>
+</tr>
+<tr>
+<td><code>round</code></td>
+<td><code>F64 -&gt; F64</code>; <code>Rat -&gt; Int</code>; <code>Int -&gt; Int</code></td>
+</tr>
+<tr>
+<td><code>sqrt</code></td>
+<td><code>(-&gt; F64 F64)</code></td>
+</tr>
+<tr>
+<td><code>exp</code> <code>log</code> <code>sin</code> <code>cos</code> <code>tan</code></td>
+<td><code>(-&gt; F64 F64)</code></td>
+</tr>
+<tr>
+<td><code>pi</code> <code>inf</code> <code>nan</code></td>
+<td><code>F64</code> constants</td>
+</tr>
+<tr>
+<td><code>nan?</code></td>
+<td><code>(-&gt; F64 Bool)</code></td>
+</tr>
+<tr>
+<td><code>total_cmp</code></td>
+<td><code>(-&gt; F64 F64 Ordering)</code></td>
+</tr>
+<tr>
+<td><strong>Equality and ordering</strong>:</td>
+<td></td>
+</tr>
+<tr>
+<td>- <code>=</code> is structural equality on all comparable types; <code>F64</code> uses IEEE semantics (NaN is unequal to everything, including itself; <code>-0.0 = 0.0</code>). Functions and opaque handles are non-comparable (compile error). <code>!=</code> is binary only and equals <code>(not (= a b))</code>.</td>
+<td></td>
+</tr>
+<tr>
+<td>- <code>cmp : (-&gt; T T Ordering)</code> is a total order: <code>Unit</code> (<code>Eq</code> only), <code>Bool</code> (<code>false &lt; true</code>), <code>Ordering</code> (<code>Lt &lt; Eq &lt; Gt</code>), <code>Int</code>/fixed-width/<code>Rat</code> numeric order, <code>F64</code> by <code>total_cmp</code>, <code>Char</code> by code point, <code>Str</code>/<code>Bytes</code> lexicographic by code point/byte, <code>Tuple</code>/<code>Vec</code>/<code>Arr</code>/<code>List</code> lexicographic (shorter prefix is smaller), <code>Map</code>/<code>Set</code> lexicographic over their ascending key/element sequences, <code>Opt</code> (<code>None &lt; Some</code>), <code>Res</code> (<code>Ok &lt; Err</code>), user <code>data</code> lexicographic by constructor declaration order then fields in declaration order.</td>
+<td></td>
+</tr>
+<tr>
+<td>- Chained comparisons: <code>(&lt; a b c)</code> means <code>(and (&lt; a b) (&lt; b c))</code>; <code>(= a b c)</code> means all equal; <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code> chain analogously. <code>!=</code> accepts exactly two arguments.</td>
+<td></td>
+</tr>
+<tr>
+<td>### 5.4 Mutability, Aliasing, Bindings, and Names</td>
+<td></td>
+</tr>
+<tr>
+<td>- <code>Arr</code>/<code>Vec</code>/<code>Map</code>/<code>Set</code>/<code>Ref</code>/<code>Heap</code>/<code>Deque</code>/<code>SegTree</code>/<code>Fenwick</code>/<code>Dsu</code>/<code>Graph</code>/<code>Rng</code> have <strong>reference semantics</strong>; assignment and container construction alias (consistent with Python/Java arrays, which LLMs are familiar with).</td>
+<td></td>
+</tr>
+<tr>
+<td>- <strong>All write operations carry a <code>!</code> suffix</strong>: <code>set!</code>, <code>push!</code>, <code>sort!</code>, <code>insert!</code>, <code>erase!</code>, <code>heap_push!</code>, <code>bit_add!</code>, etc. Seeing <code>!</code> tells you there is a side effect. All <code>!</code> functions return <code>Unit</code> except extracting operations: <code>pop!</code>/<code>pop_front!</code>/<code>pop_back!</code> return <code>(Opt T)</code>, and <code>heap_pop!</code> returns <code>T</code> (trapping on an empty heap).</td>
+<td></td>
+</tr>
+<tr>
+<td>- <strong>Local bindings (<code>let</code>/<code>loop</code>/<code>fn</code> parameters/<code>for</code>/<code>match</code>) are immutable</strong>. <code>let</code> is sequential: each initializer can refer to earlier bindings but not to later ones or itself; <code>(rebind name expr)</code> inside the same <code>let</code> replaces an earlier binding with a fresh immutable binding of the same type. Nested <code>let</code> chains deeper than 4 emit <code>W2004</code>. The initializers of <code>loop</code> are evaluated sequentially in the enclosing scope, while <code>recur</code> evaluates its arguments in the current scope and rebinds all loop variables simultaneously.</td>
+<td></td>
+</tr>
+<tr>
+<td>- <strong>Mutable local state uses <code>Ref</code></strong>: <code>(ref v)</code> creates a cell; <code>(at r)</code> reads it; <code>(set! (at r) v)</code> writes it.</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<div class="code-sample"><div class="code" data-lang="lisp"><pre><code>(let ((dp (vec 5 0))
+      (r (ref 0)))
+  (set! (at dp 2) 42)      ; write to array
+  (set! (at r) (at dp 2))  ; write to Ref
+  (at r))                  ; read Ref -&gt; 42
+</code></pre></div></div>
+<ul>
+<li><strong><code>set!</code> accepts only a place</strong>, and the sole form is <code>(at ...)</code>: assignable places are <code>Vec</code>, <code>Arr</code>, <code>Map</code>, <code>Ref</code> (and chained <code>(at dp i j)</code> where the outer target is assignable). <code>Str</code>, <code>Bytes</code>, <code>List</code>, <code>Tuple</code> are immutable: writing them is a compile error. Writing into a mutable container reached through a referenced library record field (e.g. <code>(.values t)</code> of a BCL tensor) emits <code>W2006</code>; use the library <code>*_set!</code>/<code>*_acc!</code> API. <code>Vec</code>/<code>Arr</code> out-of-bounds traps; <code>Map</code> missing key <strong>inserts</strong> the key, existing key updates its value; <code>Ref</code> stores the value; <code>set!</code> returns <code>Unit</code>.</li>
+<li><strong>Canonical containers are mutable but never structural-shared implicitly</strong>: <code>(vec n x)</code> and <code>(arr n x)</code> place <code>n</code> references to the same <code>x</code> (shallow fill); use <code>for_collect</code> to build independent rows. <code>Map</code>/<code>Set</code> are ordered containers: iteration is ascending by key / element under <code>cmp</code>, independent of insertion order; <code>Map</code> literal duplicate keys keep the last value in evaluation order.</li>
+<li><strong>Binding and shadowing rules</strong> (all violations are compile errors):
+  1. Every binding name in a scope must be unique; duplicate names in one <code>let</code>/<code>loop</code> binding list, duplicate parameters, or duplicate binders in one pattern are errors.
+  2. A local binding may not shadow an enclosing local binding, a top-level <code>def</code>/<code>defn</code> name, an imported name, or a prelude name. Different <code>match</code> clauses, different <code>for</code> iterations, and disjoint functions may reuse the same name.
+  3. <code>_</code> does not bind a name and may appear any number of times.
+  4. Top-level <code>def</code>/<code>defn</code> names may not collide with each other, with imported names, or with prelude names. A top-level name that happens to equal a non-imported standard library function (reachable only as <code>module::name</code>) is allowed.</li>
+<li><strong>Iteration mutation</strong>: modifying a container while it is being iterated by <code>for</code>/<code>for_collect</code> is a precondition violation (not a legal program).</li>
+</ul>
+<h3>5.5 Determinism</h3>
+<ul>
+<li><code>Map</code>/<code>Set</code> iterate in <strong>ascending key order</strong>, independent of insertion order.</li>
+<li><code>range</code>/<code>for</code>/<code>for_collect</code> traverse in a fixed left-to-right order; <code>Graph</code> neighbor traversal is ascending by target vertex (then weight); <code>scc</code> components are canonicalized by smallest vertex and vertices sorted ascending.</li>
+<li>Sorting is stable; sorting/searching on <code>F64</code> uses <code>cmp</code>/<code>total_cmp</code> unless otherwise stated.</li>
+<li>There is no global random source; <code>(rng seed)</code> uses a fixed algorithm (SplitMix64 seeding + xoshiro256** output; see 7.5) so sequences are reproducible across implementations.</li>
+<li>No wall-clock or environment-dependent evaluation. All library functions have specified boundary semantics (Section 7); results are a pure function of inputs whenever preconditions hold.
+<strong>Result: a program's output is a pure function of its input.</strong> This is extremely important for LLM automated testing and self-repair loops.</li>
+</ul>
+<h3>5.6 Canonical Output</h3>
+<p><code>str</code>, <code>print</code>, <code>println</code>, <code>eprint</code>, <code>eprintln</code>, <code>fmt</code>'s <code>{}</code> placeholders, and <code>trap</code> detail arguments all use the same canonical form:
+| Type | Canonical output |
+|---|---|
+| <code>Unit</code> | <code>()</code> |
+| <code>Bool</code> | <code>true</code> / <code>false</code> |
+| <code>Int</code>, fixed-width integers | Decimal digits, with leading <code>-</code> for negative values |
+| <code>Rat</code> | <code>p/q</code> in lowest terms with <code>q &gt; 0</code>; just <code>p</code> when <code>q = 1</code> |
+| <code>F64</code> | Shortest decimal that round-trips (a fixed Ryu/Grisu implementation); integral finite values include <code>.0</code>; special values: <code>nan</code>, <code>inf</code>, <code>-inf</code>, <code>-0.0</code> |
+| <code>Char</code> | The character itself as UTF-8 |
+| <code>Str</code> | Raw content, without quotes or escaping |
+| <code>(Tuple ...)</code> | <code>(e1 e2 ...)</code> |
+| <code>Vec</code> / <code>Arr</code> | <code>[e1 e2 ...]</code> |
+| <code>List</code> | <code>(list e1 e2 ...)</code> |
+| <code>Map</code> | <code>{k1 v1 ...}</code> with keys in ascending <code>cmp</code> order |
+| <code>Set</code> | <code>#{e1 ...}</code> with elements in ascending <code>cmp</code> order |
+| <code>Opt</code> | <code>(Some x)</code> / <code>None</code> |
+| <code>Res</code> | <code>(Ok x)</code> / <code>(Err e)</code> |
+| <code>Ordering</code> | <code>Lt</code> / <code>Eq</code> / <code>Gt</code> |
+| user <code>data</code> | <code>(Ctor f1 f2 ...)</code> with fields in declaration order; nullary <code>Ctor</code> |
+| opaque handle | <code>#&lt;Dsu&gt;</code>, <code>#&lt;Heap&gt;</code>, <code>#&lt;Deque&gt;</code>, <code>#&lt;SegTree&gt;</code>, <code>#&lt;Fenwick&gt;</code>, <code>#&lt;Graph&gt;</code>, <code>#&lt;Rng&gt;</code> |
+Function values are not printable (<code>str</code>/<code>print</code> on a function is a compile error).</p></article><div class="col col-wide doc-links" style="margin:3rem 0 4rem"><a class="btn ghost" href="04-type-system.html">← Previous</a><a class="btn ghost" href="06-core-forms.html">Next →</a></div>
+<footer class="site"><div class="footer-inner"><div class="footer-left"><a href="../../index.html" class="brand"><img src="../../assets/axiom-logo.svg" alt="" width="22" height="22">AXIOM Super Intelligence</a><p>The programming language for agents that write code. Deterministic by design, compiled to native code with LLVM on Windows and Linux, built to compose intelligence block by block.</p><div class="stamp">v2 language specification · LLVM backend for Windows &amp; Linux · © 2027 axiom-si</div></div><div class="footer-right"><span class="h">Repositories</span><a href="https://github.com/axiom-si/axiom-lang" target="_blank" rel="noopener">axiom-lang · compiler and specification</a><a href="https://github.com/axiom-language/axiom-bcl" target="_blank" rel="noopener">axiom-bcl · base class library</a><a href="https://github.com/axiom-language/deepseek" target="_blank" rel="noopener">deepseek · LLM example</a><a href="https://github.com/axiom-si/unet" target="_blank" rel="noopener">unet · segmentation example</a></div><div class="footer-right"><span class="h">Site</span><a href="../../index.html">Home</a><a href="../../language.html">Language</a><a href="../../bcl.html">BCL</a><a href="../../models.html">Models</a><a href="../../compiler.html">Compiler</a><a href="../../docs.html">Docs</a></div></div></footer>
+<script src="../../assets/site.js"></script>
+</body>
+</html>
+<!-- 注：部分内容可能由AI生成 -->

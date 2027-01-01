@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0f19">
+<meta name="color-scheme" content="dark light">
+<title>3. Lexical Rules · AXIOM</title>
+<meta name="description" content="3. Lexical Rules">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="3. Lexical Rules · AXIOM">
+<meta property="og:description" content="3. Lexical Rules">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="site"><div class="header-inner"><a href="../../index.html" class="wordmark"><img src="../../assets/axiom-logo.svg" alt="" width="26" height="26">axiom<span class="dot">-si</span></a><nav class="primary"><a href="../../index.html">Home</a><a href="../../language.html">Language</a><a href="../../bcl.html">BCL</a><a href="../../models.html">Models</a><a href="../../compiler.html">Compiler</a><a href="../../docs.html" class="active">Docs</a><a href="https://github.com/axiom-si" target="_blank" rel="noopener">GitHub ↗</a><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Theme: dark" title="Theme: dark" onclick="toggleTheme()"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button></nav></div></header>
+<div class="detail-header"><div class="col col-wide"><div class="breadcrumb"><a href="../../index.html">axiom-si</a><span class="sep">/</span>guide · Markdown</div></div><div class="col col-wide"><div class="eyebrow">docs/guide · rendered from <code>docs/guide/03-lexical-rules.md</code></div><h1 class="doc-title">3. Lexical Rules</h1><div class="doc-links"><a class="btn ghost" href="../../docs.html">← Documentation index</a><a class="btn ghost" href="../../docs/guide/README.html">Guide chapters</a></div></div></div><article class="doc-md">
+<ul>
+<li><strong>Whitespace</strong> (spaces/tabs/newlines) is completely meaningless. Comments: <code>;</code> to end of line, or <code>#| ... |#</code>.</li>
+<li><strong>Three classes of identifiers</strong> (mutually non-conflicting):
+| Category | Rule | Purpose | Examples |
+|---|---|---|---|
+| Value | <code>[a-z_][a-zA-Z0-9_']*!?</code> | Functions, variables | <code>x</code>, <code>push!</code>, <code>read_int</code> |
+| Type/constructor | <code>[A-Z][a-zA-Z0-9_']*</code> | Types, ADT constructors | <code>Int</code>, <code>Vec</code>, <code>Some</code> |
+| Symbolic | <code>[!$%&amp;*+\-./&lt;=&gt;?^|~]+</code> | Operator functions | <code>+</code>, <code>&lt;=</code>, <code>*</code> |
+| Annotation name | <code>@[a-zA-Z_][a-zA-Z0-9_']*</code> | <code>@name</code> inside <code>[@name ...]</code> | <code>[@test "case"]</code> |
+| Field accessor | <code>.</code> + value identifier | Record field access <code>(.field r)</code> | <code>.x</code>, <code>.lhs</code> |
+| Qualified name | <code>module::name</code> | Module qualification | <code>str::join</code>, <code>algo::dsu_find</code> |
+| Named argument key | <code>:[a-z_][a-zA-Z0-9_']*</code> | Named record construction | <code>(Point :x 1 :y 2)</code> |</li>
+<li><strong>Lowercase = value, uppercase = type/constructor, lowercase type variable = type parameter.</strong></li>
+<li><strong><code>-</code> is not allowed in value identifiers</strong>: use <code>_</code> for multi-word names, e.g. <code>for_collect</code>, <code>read_int</code>, <code>push_front!</code>.</li>
+<li><strong>Negative literals</strong>: <code>-</code> immediately followed by a digit at token start (after whitespace / <code>(</code> / <code>[</code> / <code>{</code>) is a negative numeric literal: <code>-1</code>, <code>-1.5</code>, <code>-1e-3</code>, <code>-0xFF</code>. <code>(- 1 2)</code> is a call to <code>-</code>; <code>(- x)</code> is unary minus; <code>(- -1)</code> is unary minus applied to <code>-1</code>.</li>
+<li><strong>Reserved words</strong> (cannot be used as identifiers):
+  <code>def defn data record use module if when guard let fn loop recur for for_collect while match and or set! cond else _ as at -&gt; do block return_from trap true false</code></li>
+<li><strong>Literals</strong>:</li>
+<li>Integers <code>123</code>, <code>1_000</code>, <code>0xFF</code>, <code>0b1010</code>, <code>0o17</code>; suffixes <code>1i64</code>, <code>1u32</code>, etc.; negative <code>-1</code>; literal must fit a fixed-width suffix type (compile error otherwise).</li>
+<li>Decimals <code>1.5</code>, <code>1e9</code>, <code>1.5e-3</code>; suffixes <code>1.0f32</code>, <code>1.0f64</code>.</li>
+<li>Booleans <code>true</code>/<code>false</code>; characters <code>#\a</code>, <code>#\newline</code>, <code>#\u{1F600}</code>; strings <code>"..."</code>.</li>
+<li>Unit <code>()</code>.</li>
+<li><strong>Numeric literals are overloaded</strong> (the only implicit polymorphism permitted): integers ∈ <code>{Int, I64, F64, Rat}</code>, decimals ∈ <code>{F64, Rat}</code>. When unconstrained, <strong>integers default to <code>Int</code>, decimals default to <code>F64</code></strong>.</li>
+<li><strong>Custom annotations are metadata, not comments</strong>: <code>[@name "optional content data"]</code> is a real form that attaches to the immediately following symbol, parameter, binding or field, and is emitted into the AST/annotation manifest. <code>@</code> is reserved for annotation names (no longer a symbolic-operator character). See Section 5.5 and <code>docs/specification/02-lexical-structure.md</code> §2.5.</li>
+</ul></article><div class="col col-wide doc-links" style="margin:3rem 0 4rem"><a class="btn ghost" href="02-ten-hard-rules.html">← Previous</a><a class="btn ghost" href="04-type-system.html">Next →</a></div>
+<footer class="site"><div class="footer-inner"><div class="footer-left"><a href="../../index.html" class="brand"><img src="../../assets/axiom-logo.svg" alt="" width="22" height="22">AXIOM Super Intelligence</a><p>The programming language for agents that write code. Deterministic by design, compiled to native code with LLVM on Windows and Linux, built to compose intelligence block by block.</p><div class="stamp">v2 language specification · LLVM backend for Windows &amp; Linux · © 2027 axiom-si</div></div><div class="footer-right"><span class="h">Repositories</span><a href="https://github.com/axiom-si/axiom-lang" target="_blank" rel="noopener">axiom-lang · compiler and specification</a><a href="https://github.com/axiom-language/axiom-bcl" target="_blank" rel="noopener">axiom-bcl · base class library</a><a href="https://github.com/axiom-language/deepseek" target="_blank" rel="noopener">deepseek · LLM example</a><a href="https://github.com/axiom-si/unet" target="_blank" rel="noopener">unet · segmentation example</a></div><div class="footer-right"><span class="h">Site</span><a href="../../index.html">Home</a><a href="../../language.html">Language</a><a href="../../bcl.html">BCL</a><a href="../../models.html">Models</a><a href="../../compiler.html">Compiler</a><a href="../../docs.html">Docs</a></div></div></footer>
+<script src="../../assets/site.js"></script>
+</body>
+</html>
+<!-- 注：部分内容可能由AI生成 -->

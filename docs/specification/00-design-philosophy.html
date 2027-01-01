@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0f19">
+<meta name="color-scheme" content="dark light">
+<title>0. Design Philosophy · AXIOM</title>
+<meta name="description" content="0. Design Philosophy">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="0. Design Philosophy · AXIOM">
+<meta property="og:description" content="0. Design Philosophy">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="site"><div class="header-inner"><a href="../../index.html" class="wordmark"><img src="../../assets/axiom-logo.svg" alt="" width="26" height="26">axiom<span class="dot">-si</span></a><nav class="primary"><a href="../../index.html">Home</a><a href="../../language.html">Language</a><a href="../../bcl.html">BCL</a><a href="../../models.html">Models</a><a href="../../compiler.html">Compiler</a><a href="../../docs.html" class="active">Docs</a><a href="https://github.com/axiom-si" target="_blank" rel="noopener">GitHub ↗</a><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Theme: dark" title="Theme: dark" onclick="toggleTheme()"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button></nav></div></header>
+<div class="detail-header"><div class="col col-wide"><div class="breadcrumb"><a href="../../index.html">axiom-si</a><span class="sep">/</span>specification · Markdown</div></div><div class="col col-wide"><div class="eyebrow">docs/specification · rendered from <code>docs/specification/00-design-philosophy.md</code></div><h1 class="doc-title">0. Design Philosophy</h1><div class="doc-links"><a class="btn ghost" href="../../docs.html">← Documentation index</a><a class="btn ghost" href="../../docs/specification/README.html">Specification chapters</a></div></div></div><article class="doc-md">
+<p>When humans write code, what they need most is <em>readability</em>; when an LLM writes code, what it needs most is <strong>predictability</strong> — given a piece of source code, the model must be able to determine global semantics from local information. Human failure modes (misspelled variables, forgotten operator precedence, misaligned indentation) occur in LLMs as well, and LLMs cannot "look at the screen" to spot them.
+Therefore, every rule in AXIOM corresponds to a specific LLM failure mode:
+| Common LLM failure mode | AXIOM's countermeasure |
+|---|---|
+| Whitespace/indentation sensitivity (Python) | <strong>Whitespace is completely insignificant</strong>; blocks are delimited by parentheses |
+| Getting operator precedence or associativity wrong | <strong>No infix operators</strong>; operators are functions: <code>(+ a (* b c))</code> |
+| Null pointers / uninitialized values | No <code>null</code>; <code>Opt T</code> is explicit; all bindings must be initialized |
+| Precision loss from implicit conversion | <strong>No implicit conversions</strong> except overloaded numeric literals; <code>Int → F64</code> must be explicit |
+| Missing a branch | <code>match</code> enforces <strong>exhaustiveness checking</strong>; <code>cond</code> requires <code>else</code> |
+| Local variables shadowing global variables | <strong>No shadowing at all</strong>: local bindings, module-level bindings, imports and the prelude share one name space (compile error on collision) |
+| Unpredictable iteration order → irreproducible results | <code>Map</code>/<code>Set</code> iterate <strong>in key order</strong>; sorting is stable; random numbers use a fixed, explicitly seeded algorithm |
+| Integer overflow / undefined division by zero | <code>Int</code> is unbounded; fixed-width integers <strong>check for overflow</strong> by default; <code>div</code>/<code>mod</code> follow Euclidean semantics |
+| Floating-point comparison errors | <code>F64</code> has explicit IEEE 754 semantics; <code>=</code> is always false for NaN; <code>total_cmp</code> is provided |
+| Macros / metaprogramming make source diverge from execution | <strong>No user macros</strong>; the core forms are the entire syntax |
+| Ambiguous standard library / boundary behavior | Every exported function has a <strong>type signature and boundary semantics</strong> (Section 7); canonical output form is specified (Section 5.6) |
+| Error messages that cannot be auto-repaired | Diagnostics are emitted as <strong>JSON</strong> with stable error codes and repair hints |</p>
+<p>In one sentence: <strong>AXIOM's source code is its AST.</strong> The language has roughly twenty core forms and no ambiguities — no precedence table, no indentation rule and no overload resolution — so the compiler never has to guess. (The earlier "200-line parser" claim referred only to the core-form reader; the shipped <code>src/Axiom/AST</code> is an 888-line lexer and ~1,300-line parser with error recovery.)</p>
+<h3>0.1 Evidence from 23,000 lines of agent-written AXIOM</h3>
+<div class="tbl-wrap"><table class="spec doc">
+<thead>
+<tr>
+<th>Observed in shipped <code>.axm</code> sources</th>
+<th>Consequence</th>
+<th>v2 answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>808 <code>defn</code> nest deeper than 20 parentheses; 453 deeper than 40; <code>cvode_solve</code> has 65 <code>let</code></td>
+<td>mathematics becomes a pyramid; closing-paren cost in tokens, poor edit locality</td>
+<td><code>do</code>, <code>block</code>/<code>return_from</code>, <code>rebind</code>, <code>W2003</code>/<code>W2004</code></td>
+</tr>
+<tr>
+<td>No shadowing pushes names into suffixes (<code>n1</code>, <code>qc2</code>, <code>dW_DKV2</code>)</td>
+<td>naming convention encodes scope</td>
+<td><code>(rebind name value)</code> inside one <code>let</code></td>
+</tr>
+<tr>
+<td>1,112 literal <code>(at x k)</code> sites; 9-tuple model with magic indices</td>
+<td>silent positional traps</td>
+<td>records before tuples, <code>(Rec :f v ...)</code>, <code>W2001</code></td>
+</tr>
+<tr>
+<td><code>.values</code> read-modify-write in BPTT</td>
+<td>aliasing returns through a record field</td>
+<td><code>W2006</code>, <code>tensor_*_set!</code>/<code>tensor_*_acc!</code></td>
+</tr>
+<tr>
+<td>1,056 free-text <code>panic</code> calls</td>
+<td>errors are not coded or repairable</td>
+<td><code>(trap E#### ...)</code>, <code>W2005</code></td>
+</tr>
+<tr>
+<td>737 <code>recur</code> accumulator loops</td>
+<td>no scoped early exit</td>
+<td><code>block</code>/<code>return_from</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>v1 removed the <strong>ambiguity-class</strong> failures; v2 additionally targets the <strong>structure-class</strong> failures that appear once an agent writes real mathematics.</p></article><div class="col col-wide doc-links" style="margin:3rem 0 4rem"><a class="btn ghost" href="01-language-overview.html">Next →</a></div>
+<footer class="site"><div class="footer-inner"><div class="footer-left"><a href="../../index.html" class="brand"><img src="../../assets/axiom-logo.svg" alt="" width="22" height="22">AXIOM Super Intelligence</a><p>The programming language for agents that write code. Deterministic by design, compiled to native code with LLVM on Windows and Linux, built to compose intelligence block by block.</p><div class="stamp">v2 language specification · LLVM backend for Windows &amp; Linux · © 2027 axiom-si</div></div><div class="footer-right"><span class="h">Repositories</span><a href="https://github.com/axiom-si/axiom-lang" target="_blank" rel="noopener">axiom-lang · compiler and specification</a><a href="https://github.com/axiom-language/axiom-bcl" target="_blank" rel="noopener">axiom-bcl · base class library</a><a href="https://github.com/axiom-language/deepseek" target="_blank" rel="noopener">deepseek · LLM example</a><a href="https://github.com/axiom-si/unet" target="_blank" rel="noopener">unet · segmentation example</a></div><div class="footer-right"><span class="h">Site</span><a href="../../index.html">Home</a><a href="../../language.html">Language</a><a href="../../bcl.html">BCL</a><a href="../../models.html">Models</a><a href="../../compiler.html">Compiler</a><a href="../../docs.html">Docs</a></div></div></footer>
+<script src="../../assets/site.js"></script>
+</body>
+</html>
+<!-- 注：部分内容可能由AI生成 -->

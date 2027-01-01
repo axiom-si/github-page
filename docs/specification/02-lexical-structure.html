@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0f19">
+<meta name="color-scheme" content="dark light">
+<title>2. Lexical Structure · AXIOM</title>
+<meta name="description" content="2. Lexical Structure">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="2. Lexical Structure · AXIOM">
+<meta property="og:description" content="2. Lexical Structure">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="site"><div class="header-inner"><a href="../../index.html" class="wordmark"><img src="../../assets/axiom-logo.svg" alt="" width="26" height="26">axiom<span class="dot">-si</span></a><nav class="primary"><a href="../../index.html">Home</a><a href="../../language.html">Language</a><a href="../../bcl.html">BCL</a><a href="../../models.html">Models</a><a href="../../compiler.html">Compiler</a><a href="../../docs.html" class="active">Docs</a><a href="https://github.com/axiom-si" target="_blank" rel="noopener">GitHub ↗</a><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Theme: dark" title="Theme: dark" onclick="toggleTheme()"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button></nav></div></header>
+<div class="detail-header"><div class="col col-wide"><div class="breadcrumb"><a href="../../index.html">axiom-si</a><span class="sep">/</span>specification · Markdown</div></div><div class="col col-wide"><div class="eyebrow">docs/specification · rendered from <code>docs/specification/02-lexical-structure.md</code></div><h1 class="doc-title">2. Lexical Structure</h1><div class="doc-links"><a class="btn ghost" href="../../docs.html">← Documentation index</a><a class="btn ghost" href="../../docs/specification/README.html">Specification chapters</a></div></div></div><article class="doc-md">
+<p>Source files are UTF-8, but the <strong>syntax uses only ASCII</strong>; non-ASCII characters are permitted only inside strings, character literals, and comments.</p>
+<h3>2.1 Whitespace and Comments</h3>
+<ul>
+<li>Whitespace (spaces, tabs, LF, CR) is <strong>completely insignificant</strong>.</li>
+<li>Line comments: <code>;</code> to end of line.</li>
+<li>Block comments: <code>#| ... |#</code>, non-nesting.</li>
+<li><strong>Custom annotations</strong> are <em>not</em> comments: <code>[@name "optional content data"]</code> is a real syntax form that produces symbol metadata in the AST and compiler manifest (Section 2.5).</li>
+</ul>
+<h3>2.2 Identifiers (Three Non-Conflicting Namespaces)</h3>
+<div class="tbl-wrap"><table class="spec doc">
+<thead>
+<tr>
+<th>Category</th>
+<th>Rule</th>
+<th>Purpose</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Value identifiers</td>
+<td><code>[a-z_][a-zA-Z0-9_']*!?</code></td>
+<td>Functions, variables</td>
+<td><code>x</code>, <code>push!</code>, <code>read_int</code></td>
+</tr>
+<tr>
+<td>Types / constructors</td>
+<td><code>[A-Z][a-zA-Z0-9_']*</code></td>
+<td>Types, ADT constructors</td>
+<td><code>Int</code>, <code>Vec</code>, <code>Some</code></td>
+</tr>
+<tr>
+<td>Symbolic identifiers</td>
+<td><code>[!$%&amp;*+\-./&lt;=&gt;?^|~]+</code></td>
+<td>Operator functions</td>
+<td><code>+</code>, <code>&lt;=</code>, <code>*</code></td>
+</tr>
+<tr>
+<td>Annotation names</td>
+<td><code>@[a-zA-Z_][a-zA-Z0-9_']*</code></td>
+<td>First element of <code>[@name ...]</code></td>
+<td><code>[@test "case"]</code></td>
+</tr>
+<tr>
+<td>Field accessors</td>
+<td><code>.[a-zA-Z_][a-zA-Z0-9_']*</code></td>
+<td>Record field access</td>
+<td><code>.x</code>, <code>.lhs</code></td>
+</tr>
+<tr>
+<td>Qualified names</td>
+<td><code>ident::ident</code></td>
+<td>Module qualification</td>
+<td><code>algo::dijkstra</code></td>
+</tr>
+<tr>
+<td>Named argument keys</td>
+<td><code>:[a-z_][a-zA-Z0-9_']*</code></td>
+<td>Named record construction</td>
+<td><code>(Point :x 1 :y 2)</code></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Convention</strong>: lowercase = value, uppercase = type/constructor, lowercase type variables = type parameters. This rule lets the compiler distinguish "type" from "value" without consulting a symbol table.</li>
+<li><strong>Note on <code>-</code></strong>: <code>-</code> is not allowed in value identifiers, so <code>for-collect</code> must be written as <code>for_collect</code>. <code>-</code> by itself is a symbolic identifier (the function <code>-</code>). When <code>-</code> is immediately followed by a digit and begins a token (the preceding character is absent or is whitespace / <code>(</code> / <code>[</code> / <code>{</code> / another non-identifier delimiter), it starts a <strong>negative numeric literal</strong>: <code>-1</code>, <code>-1.5</code>, <code>-1e-3</code>, <code>-0xFF</code>. Thus <code>(- x 1)</code> is a call to <code>-</code>, <code>(-1)</code> is the literal <code>-1</code>, and <code>(- -1)</code> is unary minus applied to <code>-1</code>.</li>
+</ul>
+<h3>2.3 Literals</h3>
+<div class="tbl-wrap"><table class="spec doc">
+<thead>
+<tr>
+<th>Category</th>
+<th>Syntax</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Integer</td>
+<td><code>123</code>, <code>1_000</code>, <code>0xFF</code>, <code>0b1010</code>, <code>0o17</code></td>
+<td>Underscore separators are ignored</td>
+</tr>
+<tr>
+<td>Decimal</td>
+<td><code>1.5</code>, <code>1e9</code>, <code>1.5e-3</code></td>
+<td>Defaults to <code>F64</code></td>
+</tr>
+<tr>
+<td>Negative</td>
+<td><code>-1</code>, <code>-1.5</code>, <code>-1e-3</code>, <code>-0xFF</code></td>
+<td>Optional <code>-</code> directly before a numeric literal at token start</td>
+</tr>
+<tr>
+<td>Fixed-width suffix</td>
+<td><code>1i8 1i16 1i32 1i64 1u8 1u16 1u32 1u64</code></td>
+<td>Forces the type; value must fit in the type (compile error otherwise)</td>
+</tr>
+<tr>
+<td>Float suffix</td>
+<td><code>1.0f32 1.0f64</code></td>
+<td>Forces the type</td>
+</tr>
+<tr>
+<td>Boolean</td>
+<td><code>true</code> <code>false</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Character</td>
+<td><code>#\a</code>, <code>#\newline</code>, <code>#\tab</code>, <code>#\space</code>, <code>#\u{1F600}</code></td>
+<td>Unicode scalar value</td>
+</tr>
+<tr>
+<td>String</td>
+<td><code>"..."</code>, escapes <code>\n \t \r \" \\ \0 \u{...}</code></td>
+<td>Immutable UTF-8</td>
+</tr>
+<tr>
+<td>Unit</td>
+<td><code>()</code></td>
+<td>The sole value of type <code>Unit</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Numeric literals are overloaded</strong> (this is the only implicit polymorphism permitted): integer/decimal literals may stand for any of <code>Int</code>/<code>I64</code>/<code>F64</code>/<code>Rat</code> before constraint solving; if ultimately unconstrained, <strong>integer literals default to <code>Int</code>, and decimal literals default to <code>F64</code></strong>.</p>
+<h3>2.4 Reserved Words</h3>
+<div class="code-sample"><div class="code" data-lang="text"><pre><code>def defn data record use module if when guard let fn loop recur for for_collect while match and or set! cond else _ as at -&gt; do block return_from trap true false
+</code></pre></div></div>
+<p><code>_</code> is the wildcard, <code>at</code> is the sole indexing/access form, <code>-&gt;</code> is used only for types and signatures, and <code>guard</code> is the sole pattern-guard form (so <code>when</code> is never ambiguous). Reserved words cannot be used as identifiers.</p>
+<h3>2.5 Custom Annotations (<code>[@name ...]</code>)</h3>
+<p>Custom annotations are modeled on .NET custom attributes and R# function annotations (<code>[@app "rawdata"]</code>). They are written as square-bracket forms whose first element is <code>@name</code>, followed by optional content data (strings, numbers, booleans, identifiers or nested lists). Multiple annotations may be stacked before the same symbol. <code>@</code> is <strong>not</strong> a symbolic-identifier character; it is reserved exclusively for <code>@name</code> inside annotation forms (<code>L0010</code> otherwise).</p>
+<div class="code-sample"><div class="code" data-lang="lisp"><pre><code>[@test &quot;addition identity&quot;]
+[@tag &quot;algebra&quot; &quot;fast&quot;]
+(defn add_id_test -&gt; Bool (= (+ 1 2) 3) true)
+
+(defn audit_test
+  (flag Bool) ([@caller_arg &quot;flag&quot;] expr Str) ([@caller_file] sourceFile Str)
+  ([@caller_line] line Int) ([@caller_member] member Str) -&gt; Bool
+  flag)
+</code></pre></div></div>
+<p>Annotations may be attached to <code>defn</code>, parameter, <code>def</code> (module variable), <code>let</code>/<code>loop</code> binding (local variable), <code>fn</code> parameter, <code>record</code> type, constructor, field, <code>module</code> and <code>use</code> forms. An annotation in an expression position or with no following symbol is <code>P0109</code> (canonical formatting preserves them verbatim).
+<strong>Compile-time annotation attributes</strong> (mirroring the five .NET attributes used by <code>DebugAudit.vb</code>):</p>
+<div class="tbl-wrap"><table class="spec doc">
+<thead>
+<tr>
+<th>Annotation</th>
+<th>Target</th>
+<th>Compiler behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>[@conditional "SYM"]</code></td>
+<td><code>defn</code> returning <code>Unit</code> (<code>P0110</code> otherwise)</td>
+<td>When <code>SYM</code> is not defined via <code>axc --define SYM</code>, every direct call site is removed <strong>including argument evaluation</strong>; the <code>defn</code> itself remains callable. Equivalent to <code>&lt;Conditional("DEBUG")&gt;</code> on a <code>Sub</code>.</td>
+</tr>
+<tr>
+<td><code>[@caller_arg "p"]</code></td>
+<td>trailing <code>Str</code> parameter</td>
+<td>Injects the source text of the argument passed to parameter <code>p</code> at the call site, defaulting to <code>"&lt;unknown&gt;"</code>. Equivalent to <code>&lt;CallerArgumentExpression&gt;</code>.</td>
+</tr>
+<tr>
+<td><code>[@caller_file]</code></td>
+<td>trailing <code>Str</code> parameter</td>
+<td>Injects the call-site source file path (or <code>"&lt;unknown&gt;"</code>). Equivalent to <code>&lt;CallerFilePath&gt;</code>.</td>
+</tr>
+<tr>
+<td><code>[@caller_line]</code></td>
+<td>trailing <code>Int</code> parameter</td>
+<td>Injects the call-site 1-based line number (or <code>-1</code>). Equivalent to <code>&lt;CallerLineNumber&gt;</code>.</td>
+</tr>
+<tr>
+<td><code>[@caller_member]</code></td>
+<td>trailing <code>Str</code> parameter</td>
+<td>Injects the name of the enclosing <code>defn</code> (or <code>"&lt;top-level&gt;"</code>). Equivalent to <code>&lt;CallerMemberName&gt;</code>.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The four caller-info annotations must occupy trailing parameters; when a direct call supplies fewer arguments than the declared parameter count, the compiler fills the omitted trailing arguments with literals computed at the call site. Explicit arguments are never overwritten.</p>
+<h3>2.6 Self-Verification Annotations (v2)</h3>
+<p>These annotations are validated by <code>AnnotationVerifier</code> (<code>T2005</code> on malformed claims) and checked by <code>axc verify</code>:</p>
+<div class="tbl-wrap"><table class="spec doc">
+<thead>
+<tr>
+<th>Annotation</th>
+<th>Target</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>[@invariant "expr"]</code></td>
+<td><code>defn</code> or parameter</td>
+<td><code>expr</code> is a <code>Bool</code> expression over the parameters (or <code>result</code> at defn level). Instrumented into <code>(when (not expr) (trap E2014 ...))</code> on entry / return.</td>
+</tr>
+<tr>
+<td><code>[@shape "x [n d]" ...]</code></td>
+<td><code>defn</code></td>
+<td>Shape contract on <code>F64Tensor</code>/<code>F32Tensor</code>/<code>F16Tensor</code> parameters; dims may be integer literals, <code>_</code> wildcards or symbolic names shared between parameters. Instrumented into <code>(trap E2013 ...)</code> checks.</td>
+</tr>
+<tr>
+<td><code>[@pure]</code></td>
+<td><code>defn</code></td>
+<td>Static effect analysis: no <code>set!</code>, <code>!</code> calls, <code>IO</code>, <code>panic</code>/<code>trap</code> or calls to impure functions. Violations are reported by <code>axc verify</code>.</td>
+</tr>
+<tr>
+<td><code>[@gradcheck "loss_fn" tol]</code></td>
+<td><code>defn</code></td>
+<td>Declares an analytic gradient to be checked against finite differences (syntax/target validated; no runtime harness yet).</td>
+</tr>
+<tr>
+<td><code>[@property "expr"]</code></td>
+<td><code>defn</code></td>
+<td>Declares a property claim (syntax/target validated; no generator harness yet).</td>
+</tr>
+</tbody>
+</table></div></article><div class="col col-wide doc-links" style="margin:3rem 0 4rem"><a class="btn ghost" href="01-language-overview.html">← Previous</a><a class="btn ghost" href="03-syntax.html">Next →</a></div>
+<footer class="site"><div class="footer-inner"><div class="footer-left"><a href="../../index.html" class="brand"><img src="../../assets/axiom-logo.svg" alt="" width="22" height="22">AXIOM Super Intelligence</a><p>The programming language for agents that write code. Deterministic by design, compiled to native code with LLVM on Windows and Linux, built to compose intelligence block by block.</p><div class="stamp">v2 language specification · LLVM backend for Windows &amp; Linux · © 2027 axiom-si</div></div><div class="footer-right"><span class="h">Repositories</span><a href="https://github.com/axiom-si/axiom-lang" target="_blank" rel="noopener">axiom-lang · compiler and specification</a><a href="https://github.com/axiom-language/axiom-bcl" target="_blank" rel="noopener">axiom-bcl · base class library</a><a href="https://github.com/axiom-language/deepseek" target="_blank" rel="noopener">deepseek · LLM example</a><a href="https://github.com/axiom-si/unet" target="_blank" rel="noopener">unet · segmentation example</a></div><div class="footer-right"><span class="h">Site</span><a href="../../index.html">Home</a><a href="../../language.html">Language</a><a href="../../bcl.html">BCL</a><a href="../../models.html">Models</a><a href="../../compiler.html">Compiler</a><a href="../../docs.html">Docs</a></div></div></footer>
+<script src="../../assets/site.js"></script>
+</body>
+</html>
+<!-- 注：部分内容可能由AI生成 -->

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0f19">
+<meta name="color-scheme" content="dark light">
+<title>6. Numeric Semantics (the easiest place to go wrong) · AXIOM</title>
+<meta name="description" content="6. Numeric Semantics (the easiest place to go wrong)">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="6. Numeric Semantics (the easiest place to go wrong) · AXIOM">
+<meta property="og:description" content="6. Numeric Semantics (the easiest place to go wrong)">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="site"><div class="header-inner"><a href="../../index.html" class="wordmark"><img src="../../assets/axiom-logo.svg" alt="" width="26" height="26">axiom<span class="dot">-si</span></a><nav class="primary"><a href="../../index.html">Home</a><a href="../../language.html">Language</a><a href="../../bcl.html">BCL</a><a href="../../models.html">Models</a><a href="../../compiler.html">Compiler</a><a href="../../docs.html" class="active">Docs</a><a href="https://github.com/axiom-si" target="_blank" rel="noopener">GitHub ↗</a><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Theme: dark" title="Theme: dark" onclick="toggleTheme()"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button></nav></div></header>
+<div class="detail-header"><div class="col col-wide"><div class="breadcrumb"><a href="../../index.html">axiom-si</a><span class="sep">/</span>guide · Markdown</div></div><div class="col col-wide"><div class="eyebrow">docs/guide · rendered from <code>docs/guide/06-numeric-semantics.md</code></div><h1 class="doc-title">6. Numeric Semantics (the easiest place to go wrong)</h1><div class="doc-links"><a class="btn ghost" href="../../docs.html">← Documentation index</a><a class="btn ghost" href="../../docs/guide/README.html">Guide chapters</a></div></div></div><article class="doc-md">
+<div class="tbl-wrap"><table class="spec doc">
+<thead>
+<tr>
+<th>Operation</th>
+<th>Precise definition</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>div</code> / <code>mod</code></td>
+<td><strong>Euclidean division</strong>: <code>a = b*div(a,b) + mod(a,b)</code>, <code>0 &lt;= mod &lt; |b|</code>; <code>b=0</code> traps; Int and same-type fixed-width only</td>
+<td><code>(div 7 -2) = -3</code>, <code>(mod 7 -2) = 1</code></td>
+</tr>
+<tr>
+<td><code>/</code></td>
+<td><strong>Exact division</strong>: <code>Int/Int → Rat</code>, <code>Rat/Rat → Rat</code>, <code>F64/F64 → F64</code>; Int/Rat zero divisor traps; fixed-width unsupported; F64 IEEE</td>
+<td><code>(/ 1 3)</code> is exactly 1/3</td>
+</tr>
+<tr>
+<td>Integer division</td>
+<td>Must write <code>div</code>; cannot use <code>/</code></td>
+<td><code>(div 7 2) = 3</code></td>
+</tr>
+<tr>
+<td><code>pow</code></td>
+<td><code>(pow base exp)</code>, <code>exp Int &gt;= 0</code>; negative exponent traps; <code>(pow 0 0) = 1</code>; <code>Int</code>/<code>Rat</code>/<code>F64</code> only</td>
+<td></td>
+</tr>
+<tr>
+<td><code>F64</code></td>
+<td>Strict IEEE 754; <code>=</code> is false for NaN and <code>-0.0 = 0.0</code> is true; <code>&lt; &lt;= &gt; &gt;=</code> IEEE (NaN =&gt; false); <code>total_cmp</code>/<code>cmp</code> for total order</td>
+<td></td>
+</tr>
+<tr>
+<td><code>Rat</code></td>
+<td>Always reduced; printed as <code>p/q</code>, or <code>p</code> when <code>q=1</code></td>
+<td><code>(harmonic 10)</code> → <code>7381/2520</code></td>
+</tr>
+<tr>
+<td><code>round</code></td>
+<td>nearest integer, ties-to-even (<code>F64-&gt;F64</code>, <code>Rat-&gt;Int</code>)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>sqrt</code>, <code>exp</code>, <code>log</code>, <code>sin</code>, <code>cos</code>, <code>tan</code></td>
+<td><code>F64-&gt;F64</code> only; domain violations give NaN/<code>-inf</code>, never trap</td>
+<td><code>(sqrt -1.0)</code> → NaN</td>
+</tr>
+<tr>
+<td><code>toF64</code> / <code>toF32</code> / <code>toRat</code> / <code>toInt</code> / <code>toU8..toU64</code></td>
+<td>explicit conversions; <code>toRat</code> on non-finite F64 traps; <code>toInt</code> truncates toward zero and traps on NaN/inf; fixed-width conversions trap on out-of-range (<code>E1006</code>)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>sort</code> / <code>sort_by</code></td>
+<td>Stable; <code>sort_by</code> comparator must be a strict weak order (precondition; not detected)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>wrap+</code> <code>wrap-</code> <code>wrap*</code></td>
+<td>Wrapping arithmetic for fixed-width integers (mod 2^width)</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Fixed-width integers</strong>: <code>(+ 1i64 1i64)</code> traps on overflow; <code>neg</code>/<code>abs</code> on the minimum value trap; <code>div</code>/<code>mod</code> <code>minInt div -1</code> traps; use <code>(wrap+ a b)</code> when wrapping semantics are wanted. Conversions <code>toI8 ... toU64</code> trap if out of range.</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div></article><div class="col col-wide doc-links" style="margin:3rem 0 4rem"><a class="btn ghost" href="05-syntax-templates.html">← Previous</a><a class="btn ghost" href="07-standard-library.html">Next →</a></div>
+<footer class="site"><div class="footer-inner"><div class="footer-left"><a href="../../index.html" class="brand"><img src="../../assets/axiom-logo.svg" alt="" width="22" height="22">AXIOM Super Intelligence</a><p>The programming language for agents that write code. Deterministic by design, compiled to native code with LLVM on Windows and Linux, built to compose intelligence block by block.</p><div class="stamp">v2 language specification · LLVM backend for Windows &amp; Linux · © 2027 axiom-si</div></div><div class="footer-right"><span class="h">Repositories</span><a href="https://github.com/axiom-si/axiom-lang" target="_blank" rel="noopener">axiom-lang · compiler and specification</a><a href="https://github.com/axiom-language/axiom-bcl" target="_blank" rel="noopener">axiom-bcl · base class library</a><a href="https://github.com/axiom-language/deepseek" target="_blank" rel="noopener">deepseek · LLM example</a><a href="https://github.com/axiom-si/unet" target="_blank" rel="noopener">unet · segmentation example</a></div><div class="footer-right"><span class="h">Site</span><a href="../../index.html">Home</a><a href="../../language.html">Language</a><a href="../../bcl.html">BCL</a><a href="../../models.html">Models</a><a href="../../compiler.html">Compiler</a><a href="../../docs.html">Docs</a></div></div></footer>
+<script src="../../assets/site.js"></script>
+</body>
+</html>
+<!-- 注：部分内容可能由AI生成 -->

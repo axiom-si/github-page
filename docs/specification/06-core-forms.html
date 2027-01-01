@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0f19">
+<meta name="color-scheme" content="dark light">
+<title>6. Core Forms Quick Reference · AXIOM</title>
+<meta name="description" content="6. Core Forms Quick Reference">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="6. Core Forms Quick Reference · AXIOM">
+<meta property="og:description" content="6. Core Forms Quick Reference">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="site"><div class="header-inner"><a href="../../index.html" class="wordmark"><img src="../../assets/axiom-logo.svg" alt="" width="26" height="26">axiom<span class="dot">-si</span></a><nav class="primary"><a href="../../index.html">Home</a><a href="../../language.html">Language</a><a href="../../bcl.html">BCL</a><a href="../../models.html">Models</a><a href="../../compiler.html">Compiler</a><a href="../../docs.html" class="active">Docs</a><a href="https://github.com/axiom-si" target="_blank" rel="noopener">GitHub ↗</a><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Theme: dark" title="Theme: dark" onclick="toggleTheme()"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button></nav></div></header>
+<div class="detail-header"><div class="col col-wide"><div class="breadcrumb"><a href="../../index.html">axiom-si</a><span class="sep">/</span>specification · Markdown</div></div><div class="col col-wide"><div class="eyebrow">docs/specification · rendered from <code>docs/specification/06-core-forms.md</code></div><h1 class="doc-title">6. Core Forms Quick Reference</h1><div class="doc-links"><a class="btn ghost" href="../../docs.html">← Documentation index</a><a class="btn ghost" href="../../docs/specification/README.html">Specification chapters</a></div></div></div><article class="doc-md">
+<div class="tbl-wrap"><table class="spec doc">
+<thead>
+<tr>
+<th>Form</th>
+<th>Semantics</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>(if c a b)</code></td>
+<td>Ternary; both branches must have the same type and both must be present</td>
+<td><code>(if (&lt; x 0) 0 x)</code></td>
+</tr>
+<tr>
+<td><code>(when c e...)</code></td>
+<td>Conditional execution, returns <code>Unit</code></td>
+<td><code>(when (even? x) (println x))</code></td>
+</tr>
+<tr>
+<td><code>(let ((x e) (y T e)) body...)</code></td>
+<td><strong>Sequential</strong> binding, immutable</td>
+<td><code>(let ((n (read_int))) (* n n))</code></td>
+</tr>
+<tr>
+<td><code>(fn ((x T) y) -&gt; R body...)</code></td>
+<td>Anonymous function: one parameter list; each parameter is <code>x</code> or <code>(x T)</code>; <code>-&gt; R</code> optional</td>
+<td><code>(fn (x) (* x x))</code></td>
+</tr>
+<tr>
+<td><code>(loop ((i 0) (acc 1)) body)</code></td>
+<td>Tail-recursive loop; <code>recur</code> guarantees TCO</td>
+<td>See below</td>
+</tr>
+<tr>
+<td><code>(recur e...)</code></td>
+<td>Only in <code>loop</code> tail position (5.1); arity must match</td>
+<td></td>
+</tr>
+<tr>
+<td><code>(for (pat coll) body...)</code></td>
+<td>Iteration, returns <code>Unit</code>; <code>pat</code> must be irrefutable</td>
+<td><code>(for (i (range 0 n)) ...)</code></td>
+</tr>
+<tr>
+<td><code>(for_collect (pat coll) body)</code></td>
+<td>Iterate and collect into a <code>Vec</code></td>
+<td><code>(for_collect (x xs) (* x x))</code></td>
+</tr>
+<tr>
+<td><code>(while c body...)</code></td>
+<td>Loop, returns <code>Unit</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>(match e clause...)</code></td>
+<td>Pattern matching with <strong>exhaustiveness checking</strong></td>
+<td></td>
+</tr>
+<tr>
+<td><code>(cond (c e)... (else e))</code></td>
+<td>Multi-way branch; <code>else</code> is required</td>
+<td></td>
+</tr>
+<tr>
+<td><code>(and e...)</code> / <code>(or e...)</code></td>
+<td>Short-circuit, returns <code>Bool</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>(set! place e)</code></td>
+<td>Write to a mutable place <code>(at ...)</code>, returns <code>Unit</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>[1 2 3]</code> / <code>{1 "a" 2 "b"}</code> / <code>#{1 2}</code></td>
+<td>Vec / Map / Set literals (expansive, not generalized)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>(record Name () (field T) ...)</code></td>
+<td>Top-level nominal record definition; construct with <code>(Name v...)</code>, read with <code>(.field r)</code></td>
+<td><code>(record Point () (x F64) (y F64))</code></td>
+</tr>
+<tr>
+<td><code>(.field r)</code></td>
+<td>Record field access (also valid as a value call)</td>
+<td><code>(.x p)</code></td>
+</tr>
+<tr>
+<td><code>(rebind x e)</code></td>
+<td>Replace an earlier immutable binding <strong>within the same <code>let</code></strong>; type must match</td>
+<td><code>(let ((x 1) (rebind x (+ x 1))) x)</code></td>
+</tr>
+<tr>
+<td><code>(do e1 ... eLast)</code></td>
+<td>Sequential evaluation; all but the last must be <code>Unit</code>; returns the last value</td>
+<td><code>(do (println "a") (+ 1 2))</code></td>
+</tr>
+<tr>
+<td><code>(block label body...)</code></td>
+<td>Lexically scoped early-exit target with a result value</td>
+<td><code>(block search (for ...) -1)</code></td>
+</tr>
+<tr>
+<td><code>(return_from label e)</code></td>
+<td>Early exit from the enclosing named <code>block</code>; cannot cross a <code>loop</code> or function boundary</td>
+<td><code>(return_from search i)</code></td>
+</tr>
+<tr>
+<td><code>(trap CODE msg detail...)</code></td>
+<td>Coded deterministic termination; <code>CODE</code> must be a registered diagnostic code (<code>E1008</code> otherwise), e.g. <code>E2013</code>/<code>E2017</code>/<code>E2018</code>/<code>E2019</code>; stderr <code>trap &lt;CODE&gt;: &lt;message&gt;</code></td>
+<td><code>(trap E2013 "shape mismatch" (tensor_f64_shape x))</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2>6.1 Structural and Self-Verification Diagnostics</h2>
+<div class="tbl-wrap"><table class="spec doc">
+<thead>
+<tr>
+<th>Code</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>W2001</code></td>
+<td>literal index into a 3+-tuple (use a <code>record</code>)</td>
+</tr>
+<tr>
+<td><code>W2003</code></td>
+<td>defn exceeds 80 lines or nesting depth 24</td>
+</tr>
+<tr>
+<td><code>W2004</code></td>
+<td><code>let</code> chain deeper than 4 (use <code>rebind</code> or <code>do</code>)</td>
+</tr>
+<tr>
+<td><code>W2005</code></td>
+<td><code>panic</code> deprecated (use <code>trap</code> or <code>Res</code>)</td>
+</tr>
+<tr>
+<td><code>W2006</code></td>
+<td>mutation through a referenced library record field buffer</td>
+</tr>
+<tr>
+<td><code>T2005</code></td>
+<td>malformed self-verification annotation (<code>[@invariant]</code>, <code>[@shape]</code>, ...)</td>
+</tr>
+<tr>
+<td><code>T2006</code></td>
+<td>invalid <code>rebind</code> binding</td>
+</tr>
+<tr>
+<td><code>(Name :field v ...)</code></td>
+<td>Record construction with <strong>named fields</strong> (order-free; all fields required)</td>
+</tr>
+<tr>
+<td><strong><code>loop</code>/<code>recur</code> example</strong> (guarantees tail-call optimization, no stack overflow):</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<div class="code-sample"><div class="code" data-lang="lisp"><pre><code>(loop ((i 0) (acc 0))
+  (if (= i n) acc (recur (+ i 1) (+ acc i))))
+</code></pre></div></div>
+<p><strong><code>match</code> example</strong> (with guards and destructuring):</p>
+<div class="code-sample"><div class="code" data-lang="lisp"><pre><code>(match x
+  ((guard (Some n) (&gt; n 0)) n)   ; pattern with guard (`guard` is distinct from `when`)
+  ((Some n) (neg n))
+  (None 0))
+</code></pre></div></div>
+<p>Guarded patterns are <strong>not counted toward coverage</strong> during exhaustiveness checking, so the <code>None</code> branch above is required. Coverage rules: constructor patterns must cover every constructor of the matched data type (recursively in arguments); tuple patterns cover component-wise; <code>(as x p)</code> covers exactly what <code>p</code> covers; <code>_</code> and variable patterns cover everything; <code>true</code>/<code>false</code> together cover <code>Bool</code>; <code>()</code> covers <code>Unit</code>; any other literal pattern (<code>Int</code>, <code>Str</code>, <code>Char</code>, <code>F64</code>, fixed-width) is refutable and never counts toward coverage.</p></article><div class="col col-wide doc-links" style="margin:3rem 0 4rem"><a class="btn ghost" href="05-core-semantics.html">← Previous</a><a class="btn ghost" href="07-standard-library.html">Next →</a></div>
+<footer class="site"><div class="footer-inner"><div class="footer-left"><a href="../../index.html" class="brand"><img src="../../assets/axiom-logo.svg" alt="" width="22" height="22">AXIOM Super Intelligence</a><p>The programming language for agents that write code. Deterministic by design, compiled to native code with LLVM on Windows and Linux, built to compose intelligence block by block.</p><div class="stamp">v2 language specification · LLVM backend for Windows &amp; Linux · © 2027 axiom-si</div></div><div class="footer-right"><span class="h">Repositories</span><a href="https://github.com/axiom-si/axiom-lang" target="_blank" rel="noopener">axiom-lang · compiler and specification</a><a href="https://github.com/axiom-language/axiom-bcl" target="_blank" rel="noopener">axiom-bcl · base class library</a><a href="https://github.com/axiom-language/deepseek" target="_blank" rel="noopener">deepseek · LLM example</a><a href="https://github.com/axiom-si/unet" target="_blank" rel="noopener">unet · segmentation example</a></div><div class="footer-right"><span class="h">Site</span><a href="../../index.html">Home</a><a href="../../language.html">Language</a><a href="../../bcl.html">BCL</a><a href="../../models.html">Models</a><a href="../../compiler.html">Compiler</a><a href="../../docs.html">Docs</a></div></div></footer>
+<script src="../../assets/site.js"></script>
+</body>
+</html>
+<!-- 注：部分内容可能由AI生成 -->

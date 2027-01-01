@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0f19">
+<meta name="color-scheme" content="dark light">
+<title>10. Compiler Implementation Roadmap · AXIOM</title>
+<meta name="description" content="10. Compiler Implementation Roadmap">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="10. Compiler Implementation Roadmap · AXIOM">
+<meta property="og:description" content="10. Compiler Implementation Roadmap">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="site"><div class="header-inner"><a href="../../index.html" class="wordmark"><img src="../../assets/axiom-logo.svg" alt="" width="26" height="26">axiom<span class="dot">-si</span></a><nav class="primary"><a href="../../index.html">Home</a><a href="../../language.html">Language</a><a href="../../bcl.html">BCL</a><a href="../../models.html">Models</a><a href="../../compiler.html">Compiler</a><a href="../../docs.html" class="active">Docs</a><a href="https://github.com/axiom-si" target="_blank" rel="noopener">GitHub ↗</a><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Theme: dark" title="Theme: dark" onclick="toggleTheme()"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button></nav></div></header>
+<div class="detail-header"><div class="col col-wide"><div class="breadcrumb"><a href="../../index.html">axiom-si</a><span class="sep">/</span>specification · Markdown</div></div><div class="col col-wide"><div class="eyebrow">docs/specification · rendered from <code>docs/specification/10-implementation-roadmap.md</code></div><h1 class="doc-title">10. Compiler Implementation Roadmap</h1><div class="doc-links"><a class="btn ghost" href="../../docs.html">← Documentation index</a><a class="btn ghost" href="../../docs/specification/README.html">Specification chapters</a></div></div></div><article class="doc-md">
+<h3>10.0 v2 Status (implemented)</h3>
+<div class="tbl-wrap"><table class="spec doc">
+<thead>
+<tr>
+<th>Item</th>
+<th>Status</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>do</code>, <code>block</code>/<code>return_from</code>, <code>rebind</code></td>
+<td>Implemented</td>
+<td><code>return_from</code> cannot cross a <code>loop</code> or function boundary</td>
+</tr>
+<tr>
+<td>Coded <code>trap E####</code> + registered code catalog</td>
+<td>Implemented</td>
+<td><code>panic</code> deprecated (<code>W2005</code>); all 1,076 shipped <code>panic</code> sites migrated</td>
+</tr>
+<tr>
+<td>Named record construction <code>(Rec :field v ...)</code></td>
+<td>Implemented</td>
+<td>Order-free; all fields required; <code>W2001</code> for literal indices into 3+-tuples</td>
+</tr>
+<tr>
+<td>Cross-project record buffer write check</td>
+<td>Implemented</td>
+<td><code>W2006</code>; <code>tensor_{f64,f32,f16}_set!</code>/<code>_acc!</code> added to BCL Tensor</td>
+</tr>
+<tr>
+<td><code>AnnotationVerifier</code> (<code>T2005</code>) + <code>PurityAnalysis</code> + <code>axc verify</code></td>
+<td>Implemented</td>
+<td>Instrumented <code>[@invariant]</code>/<code>[@shape]</code> runtime checks + SHA-256 <code>verify.json</code></td>
+</tr>
+<tr>
+<td><code>[@gradcheck]</code> / <code>[@property]</code> runtime harnesses</td>
+<td>Pending</td>
+<td>Syntax/target validated; finite-difference and property generators not yet emitted</td>
+</tr>
+<tr>
+<td>Differential numeric oracle</td>
+<td>Implemented</td>
+<td><code>tools/oracle-diff.py --groups all</code> (euclid/fixed/bignum/rat/arithmetic)</td>
+</tr>
+<tr>
+<td>Stage</td>
+<td>Content</td>
+<td>Deliverable</td>
+</tr>
+<tr>
+<td>---</td>
+<td>---</td>
+<td>---</td>
+</tr>
+<tr>
+<td><strong>M0</strong></td>
+<td>Lexer + generic S-expression reader + canonical printer</td>
+<td>Round-trip tests pass</td>
+</tr>
+<tr>
+<td><strong>M1</strong></td>
+<td>Syntax reduction (S-Expr → AST)</td>
+<td>Complete AST + error codes</td>
+</tr>
+<tr>
+<td><strong>M2</strong></td>
+<td>Type checker (bidirectional + HM + literal overloading + value restriction + name/shadowing checks + exhaustiveness)</td>
+<td>Typed AST</td>
+</tr>
+<tr>
+<td><strong>M2.5</strong></td>
+<td>Named records (<code>record</code>) lowered to heap tuple layout; scalar-only records exported as C structs</td>
+<td>Records usable in LLVM backend and BCL</td>
+</tr>
+<tr>
+<td><strong>M3</strong></td>
+<td>Tree-walking interpreter</td>
+<td>Can run all examples</td>
+</tr>
+<tr>
+<td><strong>M4</strong></td>
+<td>Standard library (bignum via GMP or self-implemented; ordered containers via B-Trees; all signatures/boundaries of Section 7)</td>
+<td>Algorithm problems solvable</td>
+</tr>
+<tr>
+<td><strong>M5</strong></td>
+<td>C backend (or bytecode VM) + optimization</td>
+<td>Usable performance</td>
+</tr>
+<tr>
+<td><strong>M6</strong></td>
+<td><code>--safe</code> analysis, diagnostic polish, documentation</td>
+<td>1.0</td>
+</tr>
+<tr>
+<td>### Implementation Notes</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>1. <strong>Value representation</strong>: <code>Int</code> is a bignum; tagged pointers plus a small-integer fast path are recommended; the first version may simply use an <code>enum Value</code> union — simplicity first.</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>2. <strong><code>loop/recur</code></strong>: compiled to loops, consuming no stack; ordinary recursion retains the call stack with depth checking.</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>3. <strong>Testing strategy</strong>:</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>- Lexing/parsing: round-trip (parse → print → parse → identical AST).</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>- Type/name checks: compile-time tests for shadowing, exhaustive matching, value restriction, and all static constraints in Section 3.</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>- Numeric semantics: <strong>differential testing</strong> against Python's <code>fractions</code> / <code>sympy</code>; boundary tests for every conversion and trap table row.</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>- Standard library: per-function conformance tests generated from the Section 7 tables (including exact trap conditions and canonical output form).</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>- Property testing: <code>div</code>/<code>mod</code> identities, <code>Rat</code> reduction, sort stability, <code>Map</code> ordering, <code>rng</code> reproducibility vectors.</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div></article><div class="col col-wide doc-links" style="margin:3rem 0 4rem"><a class="btn ghost" href="09-toolchain.html">← Previous</a><a class="btn ghost" href="11-omitted-features.html">Next →</a></div>
+<footer class="site"><div class="footer-inner"><div class="footer-left"><a href="../../index.html" class="brand"><img src="../../assets/axiom-logo.svg" alt="" width="22" height="22">AXIOM Super Intelligence</a><p>The programming language for agents that write code. Deterministic by design, compiled to native code with LLVM on Windows and Linux, built to compose intelligence block by block.</p><div class="stamp">v2 language specification · LLVM backend for Windows &amp; Linux · © 2027 axiom-si</div></div><div class="footer-right"><span class="h">Repositories</span><a href="https://github.com/axiom-si/axiom-lang" target="_blank" rel="noopener">axiom-lang · compiler and specification</a><a href="https://github.com/axiom-language/axiom-bcl" target="_blank" rel="noopener">axiom-bcl · base class library</a><a href="https://github.com/axiom-language/deepseek" target="_blank" rel="noopener">deepseek · LLM example</a><a href="https://github.com/axiom-si/unet" target="_blank" rel="noopener">unet · segmentation example</a></div><div class="footer-right"><span class="h">Site</span><a href="../../index.html">Home</a><a href="../../language.html">Language</a><a href="../../bcl.html">BCL</a><a href="../../models.html">Models</a><a href="../../compiler.html">Compiler</a><a href="../../docs.html">Docs</a></div></div></footer>
+<script src="../../assets/site.js"></script>
+</body>
+</html>
+<!-- 注：部分内容可能由AI生成 -->

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0f19">
+<meta name="color-scheme" content="dark light">
+<title>3. Syntax (EBNF) · AXIOM</title>
+<meta name="description" content="3. Syntax (EBNF)">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="3. Syntax (EBNF) · AXIOM">
+<meta property="og:description" content="3. Syntax (EBNF)">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="site"><div class="header-inner"><a href="../../index.html" class="wordmark"><img src="../../assets/axiom-logo.svg" alt="" width="26" height="26">axiom<span class="dot">-si</span></a><nav class="primary"><a href="../../index.html">Home</a><a href="../../language.html">Language</a><a href="../../bcl.html">BCL</a><a href="../../models.html">Models</a><a href="../../compiler.html">Compiler</a><a href="../../docs.html" class="active">Docs</a><a href="https://github.com/axiom-si" target="_blank" rel="noopener">GitHub ↗</a><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Theme: dark" title="Theme: dark" onclick="toggleTheme()"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button></nav></div></header>
+<div class="detail-header"><div class="col col-wide"><div class="breadcrumb"><a href="../../index.html">axiom-si</a><span class="sep">/</span>specification · Markdown</div></div><div class="col col-wide"><div class="eyebrow">docs/specification · rendered from <code>docs/specification/03-syntax.md</code></div><h1 class="doc-title">3. Syntax (EBNF)</h1><div class="doc-links"><a class="btn ghost" href="../../docs.html">← Documentation index</a><a class="btn ghost" href="../../docs/specification/README.html">Specification chapters</a></div></div></div><article class="doc-md">
+<div class="code-sample"><div class="code" data-lang="ebnf"><pre><code>program ::= form*
+form ::= annotation* def | expr
+annotation ::= &quot;[&quot; &quot;@&quot; ident literal* &quot;]&quot;                ; just before a symbol; content values may also be nested lists
+def ::= &quot;(&quot; &quot;defn&quot; ident param* &quot;-&gt;&quot; type expr+ &quot;)&quot;     ; parameters must be annotated; zero params allowed
+      | &quot;(&quot; &quot;def&quot; ident type expr &quot;)&quot;
+      | &quot;(&quot; &quot;data&quot; Uident &quot;(&quot; ident* &quot;)&quot; ctor* &quot;)&quot;       ; type variable list is mandatory
+      | &quot;(&quot; &quot;record&quot; Uident &quot;(&quot; ident* &quot;)&quot; recordField+ &quot;)&quot; ; single-constructor named record
+      | &quot;(&quot; &quot;use&quot; modid ( &quot;[&quot; ident* &quot;]&quot; | &quot;*&quot; ) &quot;)&quot;     ; canonical import form
+      | &quot;(&quot; &quot;module&quot; modid form* &quot;)&quot;                     ; module declaration (formerly `mod`)
+param ::= &quot;(&quot; annotation* ident type &quot;)&quot;                 ; defn: annotation required
+fparam ::= ident | &quot;(&quot; ident type &quot;)&quot;                    ; fn: annotation optional
+ctor ::= Uident | &quot;(&quot; Uident field* &quot;)&quot;
+field ::= annotation* (type | &quot;(&quot; annotation* ident type &quot;)&quot;) ; named fields generate a .name accessor
+recordField ::= annotation* &quot;(&quot; ident type &quot;)&quot;           ; record fields are always named
+type ::= Uident                                          ; Int / user types
+      | &quot;(&quot; &quot;)&quot;                                          ; Unit
+      | &quot;(&quot; &quot;-&gt;&quot; type* type &quot;)&quot;                          ; function type, last one is return type; (-&gt; R) is zero-arg
+      | &quot;(&quot; &quot;Tuple&quot; type* &quot;)&quot;
+      | &quot;(&quot; Uident type* &quot;)&quot;                             ; (Vec Int) (Map K V) (Opt T)
+      | ident                                            ; type variable (lowercase)
+literal ::= number | string | char | &quot;true&quot; | &quot;false&quot; | &quot;()&quot;
+expr ::= literal | ident | qualid
+      | &quot;()&quot; | &quot;(&quot; expr named_arg* &quot;)&quot;                   ; call; named args (:field expr) are record construction
+      | &quot;(&quot; &quot;do&quot; expr+ &quot;)&quot;                               ; sequencing; all but last must be Unit
+      | &quot;(&quot; &quot;block&quot; ident expr+ &quot;)&quot;                      ; scoped early-exit target
+      | &quot;(&quot; &quot;return_from&quot; ident expr &quot;)&quot;                 ; cannot cross a loop or function boundary
+      | &quot;(&quot; &quot;trap&quot; CODE expr+ &quot;)&quot;                        ; CODE is a registered diagnostic code such as E2013
+      | &quot;(&quot; &quot;at&quot; expr+ &quot;)&quot;                               ; indexing/access expression (Ref read with one arg)
+      | &quot;(&quot; &quot;if&quot; expr expr expr &quot;)&quot;
+      | &quot;(&quot; &quot;when&quot; expr expr+ &quot;)&quot;                        ; returns Unit
+      | &quot;(&quot; &quot;let&quot; &quot;(&quot; binding* &quot;)&quot; expr+ &quot;)&quot;           ; (rebind name expr) replaces an earlier binding
+      | &quot;(&quot; &quot;fn&quot; &quot;(&quot; fparam* &quot;)&quot; (&quot;-&gt;&quot; type)? expr+ &quot;)&quot;
+      | &quot;(&quot; &quot;loop&quot; &quot;(&quot; binding* &quot;)&quot; expr+ &quot;)&quot;
+      | &quot;(&quot; &quot;recur&quot; expr* &quot;)&quot;                            ; only in tail position of loop (see 5.1)
+      | &quot;(&quot; &quot;for&quot; &quot;(&quot; pattern expr &quot;)&quot; expr+ &quot;)&quot;         ; returns Unit
+      | &quot;(&quot; &quot;for_collect&quot; &quot;(&quot; pattern expr &quot;)&quot; expr &quot;)&quot;  ; returns Vec
+      | &quot;(&quot; &quot;while&quot; expr expr+ &quot;)&quot;
+      | &quot;(&quot; &quot;match&quot; expr clause+ &quot;)&quot;
+      | &quot;(&quot; &quot;and&quot; expr* &quot;)&quot;
+      | &quot;(&quot; &quot;or&quot; expr* &quot;)&quot;
+      | &quot;(&quot; &quot;set!&quot; place expr &quot;)&quot;
+      | &quot;(&quot; &quot;cond&quot; (&quot;(&quot; expr expr &quot;)&quot;)* &quot;(&quot; &quot;else&quot; expr &quot;)&quot; &quot;)&quot;
+      | &quot;[&quot; expr* &quot;]&quot;                                    ; Vec literal
+      | &quot;{&quot; expr* &quot;}&quot;                                    ; Map literal (keys and values alternate)
+      | &quot;#{&quot; expr* &quot;}&quot;                                   ; Set literal
+binding ::= &quot;(&quot; annotation* ident expr &quot;)&quot; | &quot;(&quot; annotation* ident type expr &quot;)&quot;
+         | &quot;(&quot; annotation* &quot;rebind&quot; ident expr &quot;)&quot; | &quot;(&quot; annotation* &quot;rebind&quot; ident type expr &quot;)&quot;
+named_arg ::= &quot;:&quot; ident expr
+clause ::= &quot;(&quot; pattern expr+ &quot;)&quot;
+pattern ::= &quot;_&quot; | ident | literal
+         | Uident                                        ; nullary constructor pattern (e.g. None, Nil)
+         | &quot;(&quot; Uident pattern* &quot;)&quot;                       ; constructor pattern
+         | &quot;(&quot; pattern+ &quot;)&quot;                              ; tuple pattern (first element not uppercase)
+         | &quot;(&quot; &quot;as&quot; ident pattern &quot;)&quot;                    ; binding alias
+         | &quot;(&quot; &quot;guard&quot; pattern expr &quot;)&quot;                  ; guarded pattern (does not count toward coverage)
+place ::= &quot;(&quot; &quot;at&quot; expr+ &quot;)&quot;                             ; the only assignable place
+</code></pre></div></div>
+<p><strong>Unambiguity</strong>: the three keyword forms of <code>pattern</code> begin with reserved words, so they are naturally distinguished from tuple patterns; in <code>type</code>, uppercase means constructor and lowercase means type variable; the parameter list of <code>defn</code> is explicitly terminated by <code>-&gt;</code>. After token classification the grammar is LL(1). For implementation, it is recommended to first use a generic S-expression reader and then perform a "dispatch by head" syntax reduction pass.
+<strong>Record static constraints</strong>:
+- <code>(record Name () (field Type) ...)</code> requires a parenthesized type parameter list (currently must be empty in the LLVM backend; generic records are rejected as <code>G0001</code>).
+- At least one field is required; every record field must be named and written <code>(fieldName Type)</code>; field names are unique within the record and use lowercase identifiers.
+- Record types are nominal: <code>(Point ...)</code> values are only compatible with <code>Point</code>.
+- Construction is positional <code>(Point x y)</code> or by name <code>(Point :y 2 :x 1)</code> (order-free; all fields required; mixing positional and named arguments is <code>P0104</code>). Field access is <code>(.field r)</code> with exactly one argument, and <code>(.field r)</code> fails to compile if the record has no such field.
+- Record fields are immutable; <code>(set! ...)</code> cannot write into a record. Record fields cannot form a cycle (directly or through containers/other records).
+- Record patterns <code>((Point a b) ...)</code> destructure fields in declaration order; a record pattern is refutable only when one of its subpatterns is refutable.
+- Record types declared in referenced static libraries are visible transitively to referencing projects; duplicate record names across referenced libraries are an error.</p>
+<p><strong>Additional static constraints</strong>:
+- The <code>pattern</code> of <code>for</code>/<code>for_collect</code> must be irrefutable (a variable, <code>_</code>, tuple pattern of irrefutable patterns, or <code>as</code> pattern of an irrefutable pattern); constructor and literal patterns are compile errors.
+- <code>match</code> clauses must cover all values of the scrutinee type (Section 5.5); <code>guard</code> clauses do not contribute to coverage.
+- <code>recur</code> may only appear in a tail position of its directly enclosing <code>loop</code> (Section 5.1).
+- Annotations (<code>[@name ...]</code>) may only prefix symbol declarations; an annotation with no target or an annotation in expression position is <code>P0109</code>. The five compiler-active annotations and their <code>--define</code> semantics are specified in Section 2.5; self-verification annotations are in 2.6.
+- Structurally non-fatal diagnostics: <code>W2001</code> literal index into a 3+-tuple, <code>W2003</code> defn &gt;80 lines or nesting depth &gt;24, <code>W2004</code> nested <code>let</code> chain deeper than 4, <code>W2005</code> deprecated <code>panic</code>, <code>W2006</code> writing a buffer reached through a referenced library record field (<code>(.values t)</code>).</p></article><div class="col col-wide doc-links" style="margin:3rem 0 4rem"><a class="btn ghost" href="02-lexical-structure.html">← Previous</a><a class="btn ghost" href="04-type-system.html">Next →</a></div>
+<footer class="site"><div class="footer-inner"><div class="footer-left"><a href="../../index.html" class="brand"><img src="../../assets/axiom-logo.svg" alt="" width="22" height="22">AXIOM Super Intelligence</a><p>The programming language for agents that write code. Deterministic by design, compiled to native code with LLVM on Windows and Linux, built to compose intelligence block by block.</p><div class="stamp">v2 language specification · LLVM backend for Windows &amp; Linux · © 2027 axiom-si</div></div><div class="footer-right"><span class="h">Repositories</span><a href="https://github.com/axiom-si/axiom-lang" target="_blank" rel="noopener">axiom-lang · compiler and specification</a><a href="https://github.com/axiom-language/axiom-bcl" target="_blank" rel="noopener">axiom-bcl · base class library</a><a href="https://github.com/axiom-language/deepseek" target="_blank" rel="noopener">deepseek · LLM example</a><a href="https://github.com/axiom-si/unet" target="_blank" rel="noopener">unet · segmentation example</a></div><div class="footer-right"><span class="h">Site</span><a href="../../index.html">Home</a><a href="../../language.html">Language</a><a href="../../bcl.html">BCL</a><a href="../../models.html">Models</a><a href="../../compiler.html">Compiler</a><a href="../../docs.html">Docs</a></div></div></footer>
+<script src="../../assets/site.js"></script>
+</body>
+</html>
+<!-- 注：部分内容可能由AI生成 -->
